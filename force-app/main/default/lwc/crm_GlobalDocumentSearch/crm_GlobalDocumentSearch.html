@@ -1,0 +1,172 @@
+<template>
+    <lightning-card title="Global Document Search" icon-name="standard:search">
+        <!-- Search Section -->
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <div class="slds-m-bottom_small">
+                <lightning-input
+                    label="Search Input"
+                    placeholder="Case Number / Task ID / Email Message ID"
+                    value={caseNumber}
+                    onchange={handleCaseNumberChange}
+                    onkeypress={handleKeyPress}>
+                </lightning-input>
+            </div>
+            <div class="slds-grid slds-gutters_x-small">
+                <div class="slds-col">
+                    <lightning-button
+                        variant="brand"
+                        label="Search Documents"
+                        onclick={handleSearch}
+                        disabled={isSearchDisabled}
+                        class="full-width-btn">
+                    </lightning-button>
+                </div>
+                <div class="slds-col slds-shrink-none">
+                    <lightning-button
+                        variant="neutral"
+                        label="Clear"
+                        onclick={handleClear}>
+                    </lightning-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <div class="slds-p-around_medium slds-align_absolute-center">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Error Message -->
+        <template if:true={errorMessage}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+                    <span class="slds-assistive-text">error</span>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </div>
+        </template>
+
+        <!-- No Documents Found -->
+        <template if:true={noDocumentsFound}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <div class="slds-illustration slds-illustration_small">
+                    <p class="slds-text-body_regular slds-text-align_center">No documents found for this Case Number.</p>
+                </div>
+            </div>
+        </template>
+
+        <!-- Results Section -->
+        <template if:true={hasAnyDocuments}>
+            <div class="slds-p-horizontal_medium">
+
+                <!-- Case Documents -->
+                <template if:true={hasCaseDocuments}>
+                    <template for:each={searchResult.caseDocuments} for:item="group">
+                        <div key={group.sourceId} class="slds-section slds-is-open slds-m-bottom_small">
+                            <h3 class="section-header slds-p-around_x-small">
+                                <lightning-icon icon-name="standard:case" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                Case: {group.sourceName}
+                            </h3>
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th scope="col">Document Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={group.documents} for:item="docu">
+                                        <tr class="slds-hint-parent" key={docu.docKey}>
+                                            <td data-label={docu.docName}>
+                                                <lightning-button
+                                                    variant="base"
+                                                    label={docu.docKey}
+                                                    title={docu.docName}
+                                                    data-sourceid={group.sourceId}
+                                                    data-checkresult={group.checkResult}
+                                                    onclick={handleDocumentClick}>
+                                                </lightning-button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- Task Documents -->
+                <template if:true={hasTaskDocuments}>
+                    <template for:each={searchResult.taskDocuments} for:item="group">
+                        <div key={group.sourceId} class="slds-section slds-is-open slds-m-bottom_small">
+                            <h3 class="section-header slds-p-around_x-small">
+                                <lightning-icon icon-name="standard:task" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                Departmental Task: {group.sourceName}
+                            </h3>
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th scope="col">Document Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={group.documents} for:item="docu">
+                                        <tr class="slds-hint-parent" key={docu.docKey}>
+                                            <td data-label={docu.docName}>
+                                                <lightning-button
+                                                    variant="base"
+                                                    label={docu.docKey}
+                                                    title={docu.docName}
+                                                    data-sourceid={group.sourceId}
+                                                    data-checkresult={group.checkResult}
+                                                    onclick={handleDocumentClick}>
+                                                </lightning-button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- Email Documents -->
+                <template if:true={hasEmailDocuments}>
+                    <template for:each={searchResult.emailDocuments} for:item="group">
+                        <div key={group.sourceId} class="slds-section slds-is-open slds-m-bottom_small">
+                            <h3 class="section-header slds-p-around_x-small">
+                                <lightning-icon icon-name="standard:email" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                Email Message: {group.sourceName}
+                            </h3>
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th scope="col">Document Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={group.documents} for:item="docu">
+                                        <tr class="slds-hint-parent" key={docu.docKey}>
+                                            <td data-label={docu.docName}>
+                                                <lightning-button
+                                                    variant="base"
+                                                    label={docu.docKey}
+                                                    title={docu.docName}
+                                                    data-sourceid={group.sourceId}
+                                                    data-checkresult={group.checkResult}
+                                                    onclick={handleDocumentClick}>
+                                                </lightning-button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </template>
+
+            </div>
+        </template>
+    </lightning-card>
+</template>

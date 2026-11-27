@@ -1,0 +1,232 @@
+:host {
+    display: block;
+}
+
+/* ================= BACKGROUND ================= */
+.page-background {
+    background: linear-gradient(135deg, #004234, #006b54);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    //justify-content: center;
+    align-items: center;    
+    padding: 20px 20px 40px;
+    box-sizing: border-box;
+}
+
+/* ================= CARD ================= */
+.card {
+     background: #ffffff;
+    color: #333;
+    padding: 28px 22px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+}
+
+
+/* ================= LOGO ================= */
+.logo-wrapper {
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: center;
+}
+.logo {
+    width: 220px;       
+    max-width: 100%;     
+    height: auto;
+    object-fit: contain;
+}
+
+/* ================= TYPOGRAPHY ================= */
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 6px;
+     color: #1a1a1a;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+.description {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+/* Checkbox */
+.checkbox-container {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+/* Button */
+.button-container {
+    text-align: center;
+}
+/* ================= INPUT ================= */
+.card lightning-input {
+    margin-bottom: 14px;
+     color: #000000;
+}
+/* ================= BUTTON ================= */
+.card lightning-button {
+    margin-top: 12px;
+}
+/* ================= ERROR ================= */
+.error-text {
+    color: red;
+    font-size: 13px;
+    margin-top: 10px;
+}
+/* ================= CONFIRMATION ================= */
+.confirmation-box {
+    border: 1px solid #d6d6d6;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f9f9f9;
+    text-align: left;
+}
+.highlight-email {
+    font-weight: 600;
+    color: #004234;
+    margin: 8px 0;
+    word-break: break-all;
+}
+.btn-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+}
+.btn-group lightning-button {
+    flex: 1;
+}
+/* ================= OTP SECTION ================= */
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.verify-btn {
+    flex: 1;
+    --slds-c-button-color-background: #0b5cab;
+    --slds-c-button-color-background-hover: #084a91;
+    --slds-c-button-color-background-active: #063a73;
+    --slds-c-button-text-color: #ffffff;
+    border-radius: 6px;
+}
+/* REGENERATE BUTTON (Secondary CTA) */
+.regen-btn {
+    flex: 1;
+    --slds-c-button-color-background: #0b5cab;
+    --slds-c-button-color-background-hover: #084a91;
+    --slds-c-button-color-background-active: #063a73;
+    --slds-c-button-text-color: #ffffff;
+    border-radius: 6px;
+}
+/* Disabled state improvement */
+.regen-btn[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.success-text {
+    color: green;
+    font-size: 13px;
+    margin-top: 5px;
+}
+/* ================= STATUS ================= */
+.otp-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 6px 0;
+}
+
+.otp-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+}
+
+.status {
+    font-size: 16px;
+}
+
+.status.success {
+    color: green;
+}
+
+.status.error {
+    color: red;
+}
+/* ================= SUCCESS ================= */
+.success-text {
+    color: #28a745;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* ================= TIMER ================= */
+.timer-text {
+    font-size: 12px;
+    color: #d9534f;
+    margin-top: 4px;
+}
+
+/* ================= EMOJI ================= */
+.emoji {
+    font-size: 26px;
+    margin-top: 10px;
+}
+
+/* ================= SPINNER ================= */
+.spinner-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 480px) {
+
+    .card {
+        padding: 22px 16px;
+    }
+
+    .title {
+        font-size: 18px;
+    }
+
+    .description {
+        font-size: 13px;
+    }
+
+    .button-row {
+        flex-direction: column;
+    }
+
+    .btn-group {
+        flex-direction: column;
+    }
+
+    .logo {
+        width: 180px;
+    }
+}

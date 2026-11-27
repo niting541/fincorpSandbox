@@ -1,0 +1,22 @@
+<template>
+    <lightning-card  title = {label.MFA_Login_Report}>
+        <br/>
+        <lightning-layout>        
+            <lightning-layout-item size="2" >
+                <lightning-input type="date" label="Input Date" value={inputDate} onchange={callMFAData}> </lightning-input>
+                <lightning-button variant="brand" label="Export User Data" onclick={exportUserData}></lightning-button>
+            </lightning-layout-item>
+
+            <div style="height: 500px; overflow: auto;">
+                <template if:true={data}>
+                    <lightning-datatable
+                            key-field="id"
+                            data={data}
+                            columns={columns}
+                            hide-checkbox-column="true">
+                    </lightning-datatable>
+                </template>
+            </div>
+        </lightning-layout>
+    </lightning-card>
+</template>

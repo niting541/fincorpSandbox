@@ -1,0 +1,383 @@
+<!-- sldsValidatorIgnore -->
+<template>
+		<!-- sldsValidatorAllow -->
+		<lightning-card>
+			<div class="slds-page-header">
+				<div class="slds-page-header__row">
+					<div class="slds-page-header__col-title">
+						<div class="slds-media">
+							<div class="slds-media__body">
+								<div class="slds-page-header__name">
+									<div class="slds-page-header__name-title">
+										<h1>
+											<span class="slds-page-header__title slds-truncate" title="Generate a Document(Corporate)">{Generate_a_Document}</span>
+										</h1>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<br />
+			<lightning-layout multiple-rows="true" horizontal-align="Right">
+				<lightning-layout-item flexibility="auto" padding="around-small" size="12" large-device-size="12"
+					medium-device-size="12" small-device-size="12">
+					<template lwc:if={isPreviewAndSendToCustomerAllowed}>
+						<div class="slds-align_absolute-center">
+							<lightning-radio-group name="documentGenerationOptions" onchange={handleDocumentSelection}
+								label={label.CRM_Select_Document_Generation} options={options} value={value}
+								type="button">
+							</lightning-radio-group>
+						</div>
+					</template>
+				</lightning-layout-item>
+				<lightning-layout-item flexibility="auto" padding="around-small" size="12" large-device-size="12"
+					medium-device-size="12" small-device-size="12">
+					<template lwc:if={isPreview}>
+						<fieldset class="slds-form-element">
+							<legend class="slds-form-element__legend slds-form-element__label">
+								<div class="slds-text-heading_small">{Generate}<br />
+                </div>
+							</legend>
+							<div class="slds-form-element__control">
+								<div class="slds-grid slds-grid slds-gutters">
+									<div class="slds-col slds-m-left_medium">
+										<div class="slds-radio">
+											<input type="radio" name="optionsDoc" id="welcomeLetterRadio" onchange={handleDocTypeSelection} class="welcomeLetterRadio" value="Welcome letter Required" />
+											<label class="slds-radio__label" for="welcomeLetterRadio">
+                        <span class="slds-radio_faux"></span>
+                        <span class="slds-form-element__label">{Welcome_Letter}</span>
+                      </label>
+										</div>
+										<div class="slds-radio">
+											<input type="radio" name="optionsDoc" id="ClosureLetterRadio" onchange={handleDocTypeSelection} disabled={documentPreviewPermissions.CRM_PreviewClosureLetter}  class="ClosureLetterRadio" value="Closure letter Required" />
+											<label class="slds-radio__label" for="ClosureLetterRadio">
+                        <span class="slds-radio_faux"></span>
+                        <span class="slds-form-element__label">{Closure_Letter}</span>
+                      </label>
+										</div>
+										<div class="slds-radio">
+											<input type="radio" name="optionsDoc" id="CancellationLetterRadio" onchange={handleDocTypeSelection} disabled={documentPreviewPermissions.CRM_PreviewCancellationLetter}  class="CancellationLetterRadio" value="Cancellation letter Required" />
+											<label class="slds-radio__label" for="CancellationLetterRadio">
+                        <span class="slds-radio_faux"></span>
+                        <span class="slds-form-element__label">{Cancellation_Letter}</span>
+                      </label>
+										</div>
+										<div class="slds-radio">
+											<input type="radio" name="optionsDoc" id="repaymentRadio" disabled={documentPreviewPermissions.CRM_PreviewRepaymentSchedule} class="repaymentRadio" onchange={handleDocTypeSelection} value="Repayment Schedule Required" />
+											<label class="slds-radio__label" for="repaymentRadio">
+                        <span class="slds-radio_faux"></span>
+                        <span class="slds-form-element__label">{Repayment_Schedule}</span>
+                      </label>
+										</div>
+										<div class="slds-radio">
+											<input type="radio" name="optionsDoc" class="Foreclosureradio" onchange={handleDocTypeSelection} disabled={documentPreviewPermissions.CRM_PreviewForeClosure} id="Foreclosureradio" value="Foreclosure Statement Required" />
+											<label class="slds-radio__label" for="Foreclosureradio">
+                        <span class="slds-radio_faux"></span>
+                        <span class="slds-form-element__label">{Fore_closure_Statement}</span>
+                      </label>
+										</div>
+									</div>
+								</div>
+								<div class="slds-radio slds-m-left_medium">
+									<input type="radio" name="optionsDoc" id="stmtofAccountRadio" class="stmtofAccountRadio" onchange={handleDocTypeSelection} disabled={documentPreviewPermissions.CRM_PreviewSOA} value="Statement of Account Required" />
+									<label class="slds-radio__label" for="stmtofAccountRadio">
+                    <span class="slds-radio_faux"></span>
+                    <span class="slds-form-element__label">{Statement_of_Account}</span>
+                  </label>
+								</div>
+								<div class="slds-radio slds-m-left_medium">
+									<input type="radio" name="optionsDoc" id="interestProvisionRadio" class="interestProvisionRadio" onchange={handleDocTypeSelection} disabled={documentPreviewPermissions.CRM_PreviewInterestCertificateProvision} value={label.CRM_Provisional_Interest_Certificate_Required} />
+									<label class="slds-radio__label" for="interestProvisionRadio">
+                    <span class="slds-radio_faux"></span>
+                    <span class="slds-form-element__label">{Provisional_Interest_Certificate}</span>
+                  </label>
+								</div>
+								<div class="slds-radio slds-m-left_medium">
+									<input type="radio" name="optionsDoc" id="interestFinalRadio" class="interestFinalRadio" onchange={handleDocTypeSelection} disabled={documentPreviewPermissions.CRM_PreviewInterestCertificateFinal} value={label.CRM_Final_Interest_Certificate_Required} />
+									<label class="slds-radio__label" for="interestFinalRadio">
+                    <span class="slds-radio_faux"></span>
+                    <span class="slds-form-element__label">{Final_Interest_Certificate}</span>
+                  </label>
+								</div>
+							<!--lcps-756 start-->
+							<div class = "slds-radio slds-m-left_medium">
+								<input type = "radio" name = "optionsDoc" id = "balanceConfirmationRadio" class = "balanceConfirmationRadio" onchange = {handleDocTypeSelection} disabled = {documentPreviewPermissions.CRM_PreviewBalanceConfirmationLetter} value = {label.CRM_Balance_Confirmation_Letter_Required} />
+								<label class = "slds-radio__label" for = "balanceConfirmationRadio">
+				<span class = "slds-radio_faux"></span>
+				<span class = "slds-form-element__label">{Balance_Confirmation_Letter}</span>
+			  </label>
+							</div>
+							<!--lcps-756 start-->
+								<div class="slds-grid slds-gutters slds-m-left_small">
+									<div class="slds-col">
+										<div class="slds-form-element">
+											<!-- <label class="slds-form-element__label" for="text-input-id-1">Start Date</label> -->
+											<div class="slds-form-element__control slds-m-left_medium">
+												<lightning-input type="date" disabled={startDateField} name="StartDate"
+													label={label.CRM_Start_Date} value={startDate.data} display-date-picker="true"
+													format="dd/MM/yyyy" onchange={dateUpdate}></lightning-input>
+												<div class="slds-text-color_error slds-text-body_small">
+													{showErrorStartDateDownload}</div>
+												<template lwc:if={dateValidationErrorsStartDateDownload}>
+													<div class="slds-text-color_error slds-text-body_small">{Date_must}
+													</div>
+												</template>
+											</div>
+										</div>
+									</div>
+									<div class="slds-col">
+										<div class="slds-form-element">
+											<div class="slds-form-element__control">
+												<lightning-input type="date" disabled={endDateField} name="EndDate" label={label.CRM_End_Date}
+													value={endDate.data} display-date-picker="true" format="dd/MM/yyyy"
+													onchange={dateUpdate}></lightning-input>
+												<div class="slds-text-color_error slds-text-body_small">
+													{showErrorEndDateDownload}</div>
+												<template lwc:if={dateValidationErrorEndDateDownload}>
+													<div class="slds-text-color_error slds-text-body_small">{Date_must}
+													</div>
+												</template>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="slds-text-color_error slds-text-body_small">{showErrorEndandStartDate}</div>
+						</fieldset>
+					</template>
+				</lightning-layout-item>
+				<template lwc:if={isSendToCustomer}>
+					<lightning-layout-item flexibility="auto" padding="around-small" size="12" large-device-size="12"
+						medium-device-size="12" small-device-size="12">
+						<fieldset class="slds-form-element">
+							<legend class="slds-form-element__legend slds-form-element__label">
+								<div class="slds-text-heading_small"> {Generate} <br />
+									<div class="slds-text-color_error slds-text-body_small">{showErrorforDocument}</div>
+								</div>
+							</legend>
+							<div class="slds-form-element__control">
+								<div class="slds-grid slds-grid slds-gutters">
+									<div class="slds-col slds-m-left_medium">
+										<div class="slds-checkbox">
+											<input type="checkbox" class="welcomeLetter" name="options" disabled={documentSendPermissions.CRM_SendWelcomeLetter} id="welcomeLetter" value="Welcome letter Required" onchange={onClick} />
+											<label class="slds-checkbox__label" for="welcomeLetter">
+                        <span class="slds-checkbox_faux"></span>
+                        <span class="slds-form-element__label">{Welcome_Letter}</span>
+                      </label>
+										</div>
+										<div class="slds-checkbox">
+											<input type="checkbox" class="ClosureLetter" name="options" disabled={documentSendPermissions.CRM_SendClosureLetter} id="ClosureLetter" value="Closure letter Required" onchange={onClick} />
+											<label class="slds-checkbox__label" for="ClosureLetter">
+                        <span class="slds-checkbox_faux"></span>
+                        <span class="slds-form-element__label">{Closure_Letter}</span>
+                      </label>
+										</div>
+										<div class="slds-checkbox">
+											<input type="checkbox" class="CancellationLetter" name="options" disabled={documentSendPermissions.CRM_SendCancellationLetter} id="CancellationLetter" value="Cancellation letter Required" onchange={onClick} />
+											<label class="slds-checkbox__label" for="CancellationLetter">
+                        <span class="slds-checkbox_faux"></span>
+                        <span class="slds-form-element__label">{Cancellation_Letter}</span>
+                      </label>
+										</div>
+										<div class="slds-checkbox">
+											<input type="checkbox" class="RepaymentScheduleBox" name="options" disabled={documentSendPermissions.CRM_SendRepaymentSchedule} id="RepaymentScheduleBox" value="Repayment Schedule Required" onchange={onClick} />
+											<label class="slds-checkbox__label" for="RepaymentScheduleBox">
+                        <span class="slds-checkbox_faux"></span>
+                        <span class="slds-form-element__label">{Repayment_Schedule}</span>
+                      </label>
+										</div>
+										<div class="slds-checkbox">
+											<input type="checkbox" class="foreclosurestatement" name="foreclosurestatement" id="foreclosurestatement" value="Foreclosure Statement Required" onchange={onClick} disabled={documentSendPermissions.CRM_SendForClosureLetter} />
+											<label class="slds-checkbox__label" for="foreclosurestatement">
+                        <span class="slds-checkbox_faux"></span>
+                        <span class="slds-form-element__label">{Fore_closure_Statement}</span>
+                      </label>
+										</div>
+									</div>
+								</div>
+								<div class="slds-checkbox slds-m-left_medium">
+									<input type="checkbox" class="stmtofAccount" name="StatementofAccount" disabled={documentSendPermissions.CRM_SendSOA} id="stmtofAccount" value="Statement of Account Required" onchange={onClick} />
+									<label class="slds-checkbox__label" for="stmtofAccount">
+                    <span class="slds-checkbox_faux"></span>
+                    <span class="slds-form-element__label">{Statement_of_Account}</span>
+                  </label>
+								</div>
+								<div class="slds-checkbox slds-m-left_medium">
+									<input type="checkbox" class="interestProvision" name="ProvisionalInterestCertificate" disabled={documentSendPermissions.CRM_SendProvisionLetter} id="interestProvision" value={label.CRM_Provisional_Interest_Certificate_Required} onchange={onClick} />
+									<label class="slds-checkbox__label" for="interestProvision">
+                    <span class="slds-checkbox_faux"></span>
+                    <span class="slds-form-element__label">{Provisional_Interest_Certificate}</span>
+                  </label>
+								</div>	
+								<div class="slds-checkbox slds-m-left_medium">
+									<input type="checkbox" class="interestFinal" name="FinalInterestCertificate" disabled={documentSendPermissions.CRM_SendFinalLetter} id="interestFinal" value={label.CRM_Final_Interest_Certificate_Required} onchange={onClick} />
+									<label class="slds-checkbox__label" for="interestFinal">
+                    <span class="slds-checkbox_faux"></span>
+                    <span class="slds-form-element__label">{Final_Interest_Certificate}</span>
+                  </label>
+								</div>
+							<!--lcps-756 start-->
+							<div class = "slds-checkbox slds-m-left_medium">
+								<input type = "checkbox" class = "balanceConfirmationLetter" name = "BalanceConfirmationLetter" disabled = {documentSendPermissions.CRM_SendBalanceConfirmationLetter} id = "balanceConfirmationLetter" value = {label.CRM_Balance_Confirmation_Letter_Required} onchange = {onClick} />
+								<label class = "slds-checkbox__label" for = "balanceConfirmationLetter">
+				<span class = "slds-checkbox_faux"></span>
+				<span class = "slds-form-element__label">{Balance_Confirmation_Letter}</span>
+			  </label>
+							</div>
+							<!--lcps-756 start-->
+								<div class="slds-grid slds-gutters slds-m-left_small">
+									<div class="slds-col">
+										<div class="slds-form-element">
+											<div class="slds-form-element__control slds-m-left_medium">
+												<lightning-input type="date" name="StartDate" label={label.CRM_Start_Date}
+													value={startDateDownload} display-date-picker="true"
+													format="dd/MM/yyyy" onchange={dateUpdate} disabled={startDateField}>
+												</lightning-input>
+												<div class="slds-text-color_error slds-text-body_small">
+													{showErrorStartDate}</div>
+												<template lwc:if={dateValidationErrorsStartDate}>
+													<div class="slds-text-color_error slds-text-body_small"> {Date_must}
+													</div>
+												</template>
+											</div>
+										</div>
+									</div>
+									<div class="slds-col">
+										<div class="slds-form-element">
+											<div class="slds-form-element__control">
+												<lightning-input type="date" name="EndDate" label={label.CRM_End_Date}
+													value={endDateDownload} display-date-picker="true"
+													format="dd/MM/yyyy" class="endDate" onchange={dateUpdate}
+													disabled={endDateField}>
+												</lightning-input>
+												<div class="slds-text-color_error slds-text-body_small">
+													{showErrorEndDate}
+												</div>
+												<template lwc:if={dateValidationErrorEndDate}>
+													<div class="slds-text-color_error slds-text-body_small"> {Date_must}
+													</div>
+												</template>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="slds-text-color_error slds-text-body_small">{showErrorEndandStartDate}</div>
+							</div>
+						</fieldset>
+					</lightning-layout-item>
+					<br />
+					<lightning-layout-item flexibility="auto" padding="around-small" size="12" large-device-size="12"
+						medium-device-size="12" small-device-size="12">
+						<div class="slds-form" role="list">
+							<fieldset class="slds-form-element">
+								<legend class="slds-form-element__legend slds-form-element__label">
+									<div class="slds-text-heading_small"> {Mode_Of_Delivery} <br />
+                  </div>
+								</legend>
+							</fieldset>
+							<div class="slds-grid slds-gutters">
+								<div class="slds-col slds-size_1-of-6">
+									<div class=" slds-form-element slds-form-element_horizontal">
+										<lightning-input type="checkbox" name="options" label={label.CRM_Email} value="Email"
+											class='emailBox'></lightning-input>
+									</div>
+								</div>
+								<div class="slds-col slds-size_2-of-6">
+									<div class=" slds-form-element slds-form-element_horizontal">
+										<lightning-input type="text"  value={contact.Email} onchange={handleEmailChange}>
+										</lightning-input>
+									</div>
+								</div>
+								<div class="slds-col slds-size_1-of-6">
+									<div class=" slds-form-element slds-form-element_horizontal">
+										<lightning-input type="checkbox" name="options" label={label.CRM_SMS} value="SMS"
+											class='phoneBox'></lightning-input>
+									</div>
+								</div>
+								<div class="slds-col slds-size_2-of-6">
+									<div class=" slds-form-element__control slds-form-element_horizontal ">
+										<lightning-input type="text" disabled={} value={contact.Phone} class="sms">
+										</lightning-input>
+									</div>
+								</div>
+							</div>
+						<!--lcps-756 start-->
+						<div if:false={pickistenable}>
+							<div class = "slds-grid slds-gutters">
+								<div class = "slds-col slds-size_1-of-2 slds-align_absolute-center">
+									<div class = "slds-form-element slds-form-element_horizontal">
+										<lightning-combobox name = "Origin" label = "Origin" placeholder = "--None--"
+										required = "true" value = {selectedOriginValue} options = {channelOptions} 
+										onchange = {handleChannelChange} disabled = {pickistenable}></lightning-combobox>
+									</div> 
+								</div>
+								<div class = "slds-col slds-size_1-of-2 slds-align_absolute-center">
+									<div class = "slds-form-element slds-form-element_horizontal">
+										<lightning-combobox name = "source" label = "Source" placeholder = "--None--"
+										value = {sourceValue} required = "true" onchange = {handleSourceChange}
+										options = {sourceOptions} disabled = {pickistenable}></lightning-combobox>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!--lcps-756 start-->
+						</div>
+					</lightning-layout-item>
+				</template>
+				<div class="modal-footer slds-modal__footer slds-size_1-of-1 slds-align_absolute-center">
+					<div class="slds-grid ">
+						<div class="slds-col">
+							<template lwc:if={isSendToCustomer}>
+								<lightning-button variant="brand" label={label.CRM_Generate_Document} onclick={createRecord}>
+								</lightning-button>
+							</template>
+							<template lwc:if={isPreview}>
+								<lightning-button variant="brand" label={label.CRM_Preview_And_Download} onclick={preview}>
+								</lightning-button>
+							</template>
+						</div>
+						<div class="slds-col">
+							<div class="slds-float_right slds-m-left_x-small">
+								<lightning-button variant="neutral" label={label.CRM_Cancel} onclick={closeModal}>
+								</lightning-button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</lightning-layout>
+		</lightning-card>
+			<template lwc:if={previewModal}>
+				<section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-01"
+					class="slds-modal slds-fade-in-open slds-modal_medium">
+					<div class="slds-modal__container" style="width: 100%;">
+						<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+							<iframe onload={spinner} src={url} width="100%" height="500px;" referrerpolicy="no-referrer"
+								id="theIframe" scrolling="no"></iframe>
+						</div>
+						<div class="slds-modal__footer">
+							<template if:true={showLoading}>
+								<lightning-spinner alternative-text="Protecting Document..." size="medium"></lightning-spinner>
+							</template>
+							<lightning-button variant="brand" label="Download (Protected)" icon-name="utility:download" onclick={handleProtectedDownload}></lightning-button>
+							<template if:true={isProcessing}>
+								<iframe src={protectedUrl} style="display:none;" onload={handleIframeLoad}></iframe>
+							</template>
+							<lightning-button variant="neutral" label={label.CRM_Cancel} onclick={hidePreviewModal}></lightning-button>
+						</div>
+					</div>
+				</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+	</template>
+
+	<template if:true={isLoaded}>
+		<section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true"
+			aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+			<div class="slds-modal__container">
+				<lightning-spinner alternative-text="Loading" size="large" class="spinnerClass" style="position:unset;">
+				</lightning-spinner>
+			</div>
+		</section>
+	</template> 
+</template>

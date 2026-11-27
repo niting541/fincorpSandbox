@@ -1,0 +1,7 @@
+<aura:component >
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="actionType" type="String" />
+    <aura:if isTrue="{!v.actionType == $Label.c.CRM_Action_PDD_Upadte_Label}">
+       <c:cRM_Update_PDD_Details recordId="{!v.recordId}"/> 
+    </aura:if>
+</aura:component>

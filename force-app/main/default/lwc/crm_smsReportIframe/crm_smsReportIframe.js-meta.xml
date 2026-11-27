@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="reportId"
+                      type="String"
+                      label="Report Id"
+                      default="00OC4000002eTtNMAU"/>
+            <property name="baseUrl"
+                      type="String"
+                      label="Base URL"
+                      default="https://hfclent--uat.sandbox.lightning.force.com"/>
+            <property name="filterIndex"
+                      type="Integer"
+                      label="Filter Slot (fv index)"
+                      default="0"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

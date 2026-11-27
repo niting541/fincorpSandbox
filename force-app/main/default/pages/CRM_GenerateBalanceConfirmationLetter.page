@@ -1,0 +1,101 @@
+<apex:page renderAs="PDF" applyBodyTag="false" controller="CRM_GenerateBalanceConfirmationLetter" action="{!callAPI}" showHeader="false">
+    <apex:stylesheet value="{!$Resource.CRM_InterestCertificateCSS}"/>
+    <header>
+        <apex:image id="CRM_HeroLogoId" value="{!$Resource.CRM_HeroLogo}" width="200" height="100"/>
+    </header>
+    <apex:outputPanel rendered="{!!checkException}">
+        <div class="right fontStyleCss">
+            <b>Date: </b>{!dateStr}
+        </div>
+        <span class="fontStyleCss" >
+            To,<br/><br/>
+            <b>{!NameofConact}</b><br/>
+            <apex:outputText rendered="{!address1VF != null || address2 != null}" >{!address1VF} {!address2}<br/></apex:outputText>
+            <apex:outputText rendered="{!address3 != null || address4 != null}" >{!address3} {!address4}<br/></apex:outputText>
+            <apex:outputText rendered="{!city != null || stateDesc != null}" >{!city} {!stateDesc}<br/></apex:outputText>
+            <apex:outputText rendered="{!zipCode != null}" >{!zipCode}<br/></apex:outputText> 
+            <apex:outputText rendered="{!phoneNumber != null}" >PH- {!phoneNumber}<br/></apex:outputText><br/><br/>
+            <center><b><u>{!subjectLine} {!selectedEndDate}</u></b></center><br/><br/>
+        </span>
+        <span class="fontStyleCss">
+            {!customerGreetings}<br/><br/>
+            {!detailsLine} {!selectedEndDate}<br/>
+        </span> <br/>
+        <span>
+            <table class="outer" border="1" cellpadding="6" width="100%" height="25%" align="center">
+                <tr>
+                    <td>
+                        <b><apex:outputText value="{!loanAccountNumberHeader}"/></b>
+                    </td>
+                    <td>
+                        <b><apex:outputText value="{!loanAmountHeader}"/></b>
+                    </td>
+                    <td>
+                        <b><apex:outputText value="{!principalOutstandingHeader}"/></b>
+                    </td>
+                    <td>
+                        <b><apex:outputText value="{!emiOverdueHeader}"/></b>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <apex:outputText value="{!LoanAccountNumber}"/>
+                    </td>
+                    <td>
+                        <apex:outputText value="{!loanAmount}"/>
+                        <!--<apex:outputText value="{0,string,#,##,##,###.00}">
+                            <apex:param value="{!loanAmountVF}" />
+                        </apex:outputText>-->
+                    </td>
+                    <td>
+                        <apex:outputText value="{!principalOutStanding}"/>
+                        <!--<apex:outputText value="{0,number,#,##,##0.00}">
+                            <apex:param value="{!principalOutStanding}" />
+                        </apex:outputText>-->
+                    </td>
+                    <td>
+                        <apex:outputText value="{!emiOverdue}"/>
+                        <!--<apex:outputText value="{0,number,#,##,##0.00}" >
+                            <apex:param value="{!emiOverdue}" />
+                        </apex:outputText>-->
+                    </td>
+                </tr>
+            </table>
+        </span>
+        <br/>
+        <span class="fontStyleCss">{!note1}
+        </span>
+        <br/>
+        <br/>
+        <span>
+            <div class="stationName" align="left">
+                {!heroFinCorpLtd}<br/><br/>
+                {!heroFinCorpServiceNo}<br/><br/>
+                {!heroFinCorpPANNo}<br/><br/>
+                {!heroFinCorpGSTNo}<br/>
+            </div><br/><br/>
+            <div class="floatCenterCss">
+                {!warmRegards}<br/><br/>
+                {!heroFinCorpLtd}.
+            </div>
+        </span>
+        <br/><br/><br/><br/><br/>
+        <center>
+            <p>
+                <b>{!note} </b>{!noSignatureRequired}
+            </p> 
+        </center>
+    </apex:outputPanel>
+    <apex:outputPanel rendered="{!checkException}">
+        <b> {!errorWhileCallingAPI} </b> {!errorMsgVF}
+    </apex:outputPanel>
+    <div> 
+        <footer>
+            <hr/>
+            <b>{!heroFinCorpLtd}.</b><br/>
+            {!heroFinCorpMohanEstateAddress}<br/>
+            {!heroFinCorpMohanEstatePhoneNo}<br/>
+            {!heroFinCorpMohanEstateCINNo}
+        </footer>
+    </div>
+</apex:page>

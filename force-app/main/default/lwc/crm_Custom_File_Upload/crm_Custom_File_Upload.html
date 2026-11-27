@@ -1,0 +1,43 @@
+<template>
+    <lightning-card>
+        <div class="slds-m-around_medium">
+            <lightning-messages data-id="message">
+            </lightning-messages>
+            <template if:true={isFileUploadOptional}>
+                <!-- <lightning-input type="file" accept=".xlsx, .xls, .csv, .png,.jpeg, .doc, .docx, .pdf" label="Attachment"
+                onchange={openfileUpload} multiple="true"></lightning-input> -->
+                <lightning-file-upload
+                    label="Upload Attachment "
+                    name="fileUploader"
+                    accept={acceptedFormats}
+                    record-id={userId}
+                    onuploadfinished={handleUploadFinished}>
+                </lightning-file-upload>
+
+                <template if:true={uploadedFiles.length}>
+                    <div class="slds-m-top_medium">
+                        <lightning-pill-container 
+                            items={uploadedFiles} 
+                            onitemremove={handleItemRemoveSingle}>
+                        </lightning-pill-container>
+                    </div>
+                </template>
+            </template>
+            <template if:false={isFileUploadOptional}>
+                <lightning-input type="file" accept=".xlsx, .xls, .csv, .png,.jpeg, .doc, .docx, .pdf" label="Attachment"
+                required = "true" onchange={openfileUpload} multiple="true"></lightning-input>
+            </template>
+        </div>
+        <template if:false={isFileUploadOptional}>
+            <template if:true={fileDataList}>
+                <lightning-pill-container items={fileDataList} onitemremove={handleItemRemove}></lightning-pill-container>
+            </template>
+        </template>
+    <div slot="footer" class="slds-float_right slds-p-horizontal_small">
+        <lightning-button class="slds-m-left_x-small" variant="brand-outline" label="Previous"
+            onclick={handleBack}></lightning-button>
+        <lightning-button variant="brand" label="Next"
+            class="slds-m-left_x-small" onclick={handleClick}></lightning-button>
+    </div>
+    </lightning-card>
+</template>

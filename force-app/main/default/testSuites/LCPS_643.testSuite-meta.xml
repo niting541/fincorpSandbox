@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexTestSuite xmlns="http://soap.sforce.com/2006/04/metadata">
+    <testClassName>CRM_AWSS3ServiceController_Test</testClassName>
+    <testClassName>CRM_CalloutQueueable_Test</testClassName>
+    <testClassName>CRM_CalloutUtil_Test</testClassName>
+    <testClassName>CRM_CollateralDetailsController_Test</testClassName>
+    <testClassName>CRM_ContentVersionTriggerExecution_Test</testClassName>
+    <testClassName>CRM_CreateEmail_Message_Test</testClassName>
+    <testClassName>CRM_CrossSellBatchTest</testClassName>
+    <testClassName>CRM_CrossSellHandlerTest</testClassName>
+    <testClassName>CRM_Departmental_Task_TriggerHand_Test</testClassName>
+    <testClassName>CRM_DocGenCtrl_Test</testClassName>
+    <testClassName>CRM_DocGenSOACalloutQueueable_Test</testClassName>
+    <testClassName>CRM_DocumentCtrl_Test</testClassName>
+    <testClassName>CRM_EmailCaseandDepartmentalFlow_Test</testClassName>
+    <testClassName>CRM_FieldSetController_Test</testClassName>
+    <testClassName>CRM_GenerateClosureLetterCtrl_Test</testClassName>
+    <testClassName>CRM_GenerateInterestCertificateCtrl_Test</testClassName>
+    <testClassName>CRM_GenerateRePaymentScheduleCtrl_Test</testClassName>
+    <testClassName>CRM_GenerateWelcomeLetterCtrl_Test</testClassName>
+    <testClassName>CRM_GetMaskedDocumentController_Test</testClassName>
+    <testClassName>CRM_LitmusScenario_Test</testClassName>
+    <testClassName>CRM_LoanclosureTask_Controller_Test</testClassName>
+    <testClassName>CRM_LoanDetailController_Test</testClassName>
+    <testClassName>CRM_LoanInsuranceDetailController_Test</testClassName>
+    <testClassName>CRM_RetryBatch_Test</testClassName>
+    <testClassName>CRM_SaveAsySOA_Test</testClassName>
+    <testClassName>CRM_SoaPreivewForLoanCtrl_Test</testClassName>
+    <testClassName>CRM_UpdateDocToS3_Test</testClassName>
+    <testClassName>CRM_UpdateTinyUrlQueueable_Test</testClassName>
+    <testClassName>CRM_WorkOrder_Helper_Test</testClassName>
+</ApexTestSuite>

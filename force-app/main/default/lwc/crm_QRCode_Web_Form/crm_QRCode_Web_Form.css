@@ -1,0 +1,13 @@
+.form-container {
+    position: relative;
+    max-width: 400px;
+    margin: auto;
+}
+.form-image {
+    position: absolute;
+    top: 10px;
+    right: 0px;
+    width: 50px; /* Adjust size */
+    height: 50px; /* Adjust size */
+    border-radius: 50%;
+}

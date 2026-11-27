@@ -1,0 +1,22 @@
+<template>
+    <div style="background:white;">
+        <lightning-layout multiple-rows>
+            <lightning-layout-item size="12" padding="around-small" small-device-size="12" medium-device-size="12"
+                large-device-size="12">
+                <lightning-input type="text" name="OTP:" label="Enter the OTP" value={otpValue}
+                    onchange={handleInputChange} pattern="^[0-9]*$"
+                    message-when-pattern-mismatch="Please enter the valid OTP"></lightning-input>
+            </lightning-layout-item>
+            <lightning-layout-item size="4" padding="around-small" small-device-size="6" medium-device-size="6"
+                large-device-size="5">
+                <lightning-button variant="brand" title="Verify OTP" label="Verify OTP" onclick={verifyOTPEVENT}
+                    class="slds-size_1-of-1"></lightning-button>
+            </lightning-layout-item>
+            <lightning-layout-item size="8" padding="around-small"  small-device-size="6" medium-device-size="6"
+                large-device-size="7">
+                <lightning-button variant="brand" title="Regenerate OTP" label="Regenerate OTP" onclick={regenerateOTPEVENT} 
+                     class="slds-size_1-of-1" ></lightning-button>
+            </lightning-layout-item>
+        </lightning-layout>
+    </div>
+</template>

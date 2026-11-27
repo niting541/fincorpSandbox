@@ -1,0 +1,12 @@
+.custom-container {
+    color: black;
+}
+
+.aadhaar-warning {
+    font-weight: bold;
+    color: #c23934; /* SLDS red */
+}
+
+.aadhaar-checkbox {
+    margin-bottom: 1rem;
+}

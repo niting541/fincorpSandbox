@@ -1,0 +1,83 @@
+<template>
+
+
+    <lightning-layout multiple-rows>
+        <lightning-layout-item size="12">
+            <img class="img-body slds-float_right" src={HeroFinCorpImange}>
+        </lightning-layout-item>
+        <lightning-layout-item size="12" class=" slds-align_absolute-center">
+            <template if:true={showVerification}>
+                <div class="verification-container">
+                    <p class="paragraph-font">{label.greetingHeroFinCorp}</p>
+                    <br>
+                    <p>{label.verifyText}</p>
+                    <button class="verify-button" onclick={handleVerifyClick}>{label.VerifyEmail}</button>
+                </div>
+            </template>
+            <template if:true={showOtpSection}>
+                <lightning-layout multiple-rows>
+                    <lightning-layout-item size="12" small-device-size="12" medium-device-size="3"
+                        large-device-size="3">
+                    </lightning-layout-item>
+                    <lightning-layout-item size="12" small-device-size="12" medium-device-size="6"
+                        large-device-size="6">
+                        <lightning-layout multiple-rows class="otp-box">
+                            <lightning-layout-item size="12" class="slds-p-around_xx-small">
+                                <p><b>{label.CRM_Enter_OTP_Header}</b></p>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="12" class="slds-p-around_xx-small">
+                                <lightning-input class="lightning-input-margin" type="text" name="OTP:"
+                                    label={label.CRM_Enter_the_OTP} value={otpValue} onchange={handleInputChange}
+                                    pattern="^[0-9]*$" message-when-pattern-mismatch="Please enter a valid OTP">
+                                </lightning-input>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="6" class="slds-p-around_xx-small  slds-align_absolute-center">
+                                <lightning-button variant="brand" title={label.CRM_Verify_OTP_Button}
+                                    label={label.CRM_Verify_OTP_Button} onclick={verifyOTPEvent}>
+                                </lightning-button>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="6" class="slds-p-around_xx-small  slds-align_absolute-center">
+                                <lightning-button variant="brand" title={label.CRM_Regenerate_OTP}
+                                    label={label.CRM_Regenerate_OTP} onclick={regenerateOTPEvent}
+                                    disabled={isRegenerateButtonDisabled}>
+                                </lightning-button>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="12" class="slds-p-around_xx-small">
+                                <template if:true={showTimer}>
+                                    <p><b>{label.CRM_Try_again_in} {timerValue}
+                                            {label.CRM_seconds_LWC_Label}</b>
+                                    </p>
+                                </template>
+                            </lightning-layout-item>
+                        </lightning-layout>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="12" small-device-size="12" medium-device-size="3"
+                        large-device-size="3">
+                    </lightning-layout-item>
+                </lightning-layout>
+            </template>
+            <template if:true={showCongratulation}>
+                <div class="congratulation-container">
+                    <p>{label.Congratulations}</p>
+                    <p>{SuccsessMessage}</p>
+                </div>
+            </template>
+            <template if:true={showFaluire}>
+                <div class="congratulation-container">
+                    <p>{label.Failed}</p>
+                    <p>{ErrorMessage}</p>
+                </div>
+            </template>
+            <template if:true={showSpinner}>
+                <div class="spinner-container">
+                    <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                </div>
+            </template>
+            <template if:true={showSpinner}>
+                <div class="spinner-container">
+                    <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                </div>
+            </template>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>

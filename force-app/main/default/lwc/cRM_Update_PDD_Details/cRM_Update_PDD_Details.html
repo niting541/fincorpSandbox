@@ -1,0 +1,71 @@
+<template>
+  <div if:true={showToast} class="slds-notify_container slds-is-relative">
+    <div class={toastData.class}>
+      <span class="slds-assistive-text">{success}</span>
+      <span class="slds-icon_container slds-m-right_small slds-no-flex slds-align-top">
+        <lightning-icon icon-name={toastData.iconName} alternative-text={toastData.title}
+          variant="inverse"></lightning-icon>
+      </span>
+      <div class="slds-notify__content">
+        <h2 class="slds-text-heading_small">{toastData.title}</h2>
+        <p>{toastData.message}</p>
+      </div>
+      <button class="slds-button slds-button_icon slds-button_icon-inverse slds-notify__close" title={Close}
+        onclick={handleCloseToast}>
+        <lightning-icon icon-name="utility:close" alternative-text={Close} variant="inverse"
+          size="small"></lightning-icon>
+        <span class="slds-assistive-text">{Close}</span>
+      </button>
+    </div>
+  </div>
+  <lightning-layout multiple-rows>
+    <lightning-layout-item size="12" padding="around-small">
+      <div class="slds-float_right">
+        <img class="img-body" src={HeroFinCorpImange}>
+      </div>
+    </lightning-layout-item>
+    <lightning-layout-item size="12" small-device-size="1" medium-device-size="2" large-device-size="3">
+    </lightning-layout-item>
+    <lightning-layout-item size="12" small-device-size="10" medium-device-size="8" large-device-size="6">
+      <lightning-layout multiple-rows>
+        <lightning-layout-item size="12" class="slds-box">
+          <lightning-layout multiple-rows>
+            <lightning-layout-item size="12" class="slds-p-around_xx-small">
+              <lightning-input type="text" label={CRM_Engine_Number_Label} value={engineNumber} required="true"
+                class="validate" onchange={handleInputChange}>
+              </lightning-input>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" class="slds-p-around_xx-small">
+              <lightning-input type="text" label={CRM_Chassis_Number_Label} value={chassisNumber} required="true"
+                class="validate" onchange={handleInputChange}>
+              </lightning-input>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" class="slds-p-around_xx-small">
+              <lightning-input type="text" label={CRM_Vehicle_Registration_Number_Label} required="true"
+                class="validate" value={vehicleRegistrationNumber} onchange={handleInputChange}>
+              </lightning-input>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" class="slds-p-around_xx-small" small-device-size="6" medium-device-size="6"
+              large-device-size="6">
+              <lightning-input type="file" label={PDD_Update_Attachment_File_Label}
+                onchange={handleUploadFinished} required="true" class="validate inputFile" value={file}
+                accept={acceptedFileType}>
+              </lightning-input>
+              <lightning-pill if:true={file.name} label={file.name} onremove={handleRemovePill}></lightning-pill>
+            </lightning-layout-item>
+            <lightning-layout-item size="12" small-device-size="6" medium-device-size="6"
+              class="slds-align-bottom slds-p-around_xx-small" large-device-size="6">
+              <lightning-button label={CRM_Submit} onclick={handleSubmit} class="  slds-float_right">
+              </lightning-button>
+            </lightning-layout-item>
+          </lightning-layout>
+        </lightning-layout-item>
+      </lightning-layout>
+    </lightning-layout-item>
+    <lightning-layout-item size="12" small-device-size="1" medium-device-size="2" large-device-size="3">
+    </lightning-layout-item>
+    <template if:true={showSpinner}>
+      <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+    </template>
+  </lightning-layout>
+</template>

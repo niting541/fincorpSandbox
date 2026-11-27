@@ -1,0 +1,46 @@
+.centered-button {
+    text-align: center;
+  }
+  .container {
+    font-family: 'Arial', sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.verification-container,
+.congratulation-container {
+    text-align: center;
+    padding: 20px;
+    width: 100%;
+}
+
+.verify-button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+	margin-top: 20px;
+}
+
+.verify-button:hover {
+    background-color: #45a049;
+}
+  
+
+.img-body{
+    height: 110px;
+    width: 245px;
+}
+
+.paragraph-font{
+    font-size: x-large;
+}
+
+.slds-is-relative {
+     position: fixed!important;
+}

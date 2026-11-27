@@ -1,0 +1,580 @@
+<apex:page applyBodyTag="false" controller="CRM_GenerateSOA_AsyncCtrl" id="page" renderAs="{!renderAs}" action="{!callAPI}" readOnly="true" contentType="text/html;charset=UTF-8" showHeader="false" standardStylesheets="false">
+    <apex:variable var="rupeeImgUrl" value="{!URLFOR($Resource.CRM_RupeeSymbolImage)}"/>
+    <apex:variable var="footerMessage" value="{!$Label.CRM_SOA_Footer_Message}"/>
+  
+    <head>
+        <meta charset="UTF-8"/>
+        <base target="_top"/>
+        <style type="text/css" media="print"> 
+            table {
+            -fs-table-paginate: paginate;
+            table-layout: fixed; 
+            }
+            table, th, td {             
+            border-collapse: collapse;
+            border: 0.25px solid #000000!important;
+            }
+            td,th {
+            font-family: Arial Unicode MS;
+            font-size: 11px;
+            word-wrap: break-word;
+            }
+            .stationName {            
+            text-align: center;            
+            margin-bottom: 30px;
+            margin-left:70px;
+            font-family:Arial Unicode MS;
+            font-size: 12px;            
+            }
+            #theadRecord{
+            display:​table-header-group;
+            } 
+            @bottom-center { 
+            content: "Page " counter(page); 
+            } 
+            .floatRight{
+            float:right;
+            }
+            .floatCenter{
+            float:Center;
+            width: 10%;
+            }
+            .tdWidth{
+            width: 8%;
+            }
+            .tdLineBreak{
+            word-break:break-all
+            }
+            .rupee-symbol {
+        width: 8px;
+        height: 9.5px;
+        vertical-align: center;
+    		}
+
+            .companyFooter {
+                position: running(companyFooterRunning);
+                font-family: Arial Unicode MS;
+                font-size: 8px;
+                line-height: 1.25;
+                text-align: left;
+             padding-bottom: 20px;
+            }
+
+            .footerDivider {
+                border: none;
+                border-top: 1.5px solid #FF0000;
+                margin-left: 0;
+                margin-right: auto;
+                margin-bottom: 3px;
+                width: 40%;
+            }
+
+            .footerCompany {
+                font-weight: normal;
+                margin-bottom: 2px;
+            }
+
+            .footerLine {
+                margin-bottom: 1px;
+            }
+
+            .footerGrievance {
+                margin-top: 1px;
+            }
+
+            @page {
+            margin-bottom: 140px;
+            @bottom-center {
+                content: element(companyFooterRunning);
+            }
+        }
+
+        @page :first {
+            @bottom-center {
+            content: "{!footerMessage}" element(companyFooterRunning);
+            font-size: 8pt;
+            font-style: italic;
+            
+            }
+        }
+        </style>
+        <style type="text/css" media="screen">
+    .rupee-symbol {
+        width: 8px;
+        height: 9.5px;
+        vertical-align: center;
+    }
+</style>
+    </head>
+    <apex:outputPanel rendered="{!checkException}">
+        {!errorMsgVF}
+    </apex:outputPanel>
+    <apex:outputPanel rendered="{!!checkException}" id="result">
+
+
+        <div class="companyFooter">
+
+            <hr class="footerDivider"/>
+
+            <div class="footerCompany">
+                <apex:outputText value="{!$Label.CRM_Footer_Company_Name}" escape="false"/>
+            </div>
+
+            <div class="footerLine">
+                <apex:outputText value="{!$Label.CRM_Footer_Address}" escape="false"/>
+            </div>
+
+            <div class="footerLine">
+                <apex:outputText value="{!$Label.CRM_Footer_Toll_Free}" escape="false"/>,&nbsp;
+            
+                <apex:outputText value="{!$Label.CRM_Footer_Email}" escape="false"/>
+            </div>
+
+            <div class="footerLine">
+                <apex:outputText value="{!$Label.CRM_Footer_CIN}" escape="false"/>
+            </div>
+
+            <div class="footerGrievance">
+               Grievance Escalation: <apex:outputText value="{!$Label.CRM_Footer_Grievance}" escape="false"/>
+            </div>
+
+        </div>
+
+        <span class="floatRight">
+            <apex:image id="HeroFinCorpLogoDocumentGen" value="{!$Resource.CRM_HeroFinCorpLogoDocumentGenSOA}" width="120" height="70" />
+        </span>
+        <span class="floatCenter" >
+            <div class="stationName" align="center">
+                <b> HERO FINCORP LTD.</b> <br/>
+                <b> ACCOUNT STATEMENT </b><br/> 
+                Generated On (Date &amp; Time):{!currentDateTime}<br/>
+            </div>
+        </span>
+        <table class="outer" border="0" cellpadding="6" cellspacing="0" width="100%" height="100%" align="center" >
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Customer Name"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!customerName}"/>
+                </td>
+                <td width="25px" rowspan="3" >
+                    <b>
+                        <apex:outputText value="Address"/>
+                    </b>
+                </td>
+                <td class="tdLineBreak" width="35px" rowspan="3" align="center">
+                    <apex:outputText value="{!addressLine1}"/>
+                    <apex:outputText value="{!addressLine2}"/>
+                    <apex:outputText value="{!addressLine3}"/>
+                    <apex:outputText value="{!addressLine4}"/>
+                    <br/>
+                    <apex:outputText value="{!cityZipCode}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Loan Number"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!agreementNo}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Service Delivery Unit"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!branch}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Disbursal Date (DD/MM/YYYY)"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!disbursalDate}"/>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Maturity Date (DD/MM/YYYY)"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!maturityDate}"/>
+                </td>
+            </tr>
+            <tr>
+                
+                <td width="25px">
+                    <b>
+                        <apex:outputPanel layout="inline">
+                             Amount Financed (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                        </apex:outputPanel>
+                    </b>
+                </td>
+                
+                <td width="25px" align="center">
+                   <apex:outputText value="{!amountFinanced}">
+   
+    </apex:outputText>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Tenure (in months)"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!tenure}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Product"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!product}"/>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Frequency"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!frequency}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="CKYC ID"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!digiKYCId}"/>
+                </td>
+                <td width="25px" >
+                    <b>
+                        <apex:outputText value="Interest Rate (%) (Per annum)"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!interestRate}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputPanel layout="inline">
+                           Installment Overdue (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                        </apex:outputPanel>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!installmentOverdue}" />
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Annualized Percentage Rate (%)"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!aprValue}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputPanel layout="inline">
+                            Other Overdues (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                    </apex:outputPanel>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!otherOverdue}"/>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Interest Rate Type"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!interestRateType}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b><apex:outputPanel layout="inline">
+                            Unadjusted Amount (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                    </apex:outputPanel>
+                        
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!unadjustedAmt}"/>
+                </td>
+                <td width="25px">
+                    <b><apex:outputPanel layout="inline">
+                            Principal Paid (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                    </apex:outputPanel>
+                        
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                     <apex:outputText value="{!principalPaid}">
+   
+    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputPanel layout="inline">
+                            Net Receivables (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                    	</apex:outputPanel>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!netReceivable}"/>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputPanel layout="inline">
+                            Interest Paid (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                    </apex:outputPanel>
+                        
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!interestPaid}">
+   
+    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputPanel layout="inline">
+                            Future Installments / Months (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                    </apex:outputPanel>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!futureInstallments}"/>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputPanel layout="inline">
+                            Installment Paid (<img src="{!rupeeImgUrl}" class="rupee-symbol"/>)
+                    </apex:outputPanel>
+                        
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!installmentPaid}">
+        
+    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Installment Period"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!installmentPeriod}"/>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value=" Loan Status"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!status}"/>
+                </td>
+            </tr>
+            <tr>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Asset Description"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!assetDescription}"/>
+                </td>
+                <td width="25px">
+                    <b>
+                        <apex:outputText value="Registration Number"/>
+                    </b>
+                </td>
+                <td width="25px" align="center">
+                    <apex:outputText value="{!registrationNumber}"/>
+                </td>
+            </tr>
+        </table>
+        <br/>
+        <br/>
+        <table cellpadding="6" cellspacing="0">
+            <colgroup>
+                <col span="1" class="tdWidth"/>
+                <col span="1" class="tdWidth"/>
+                <col span="1" style="width: 20%;"/>
+                <col span="1" class="tdWidth"/>
+                <col span="1" class="tdWidth"/>
+                <col span="1" class="tdWidth"/>
+                <col span="1" class="tdWidth"/>
+                <col span="1" class="tdWidth"/>
+                <col span="1" class="tdWidth"/>
+            </colgroup>
+            <thead id='theadRecord' style="display:table-header-group;">
+                <tr>
+                    <th>
+                        <center>Date</center>
+                    </th>
+                    <th>
+                        <center>Value Date</center>
+                    </th>
+                    <th>
+                        <center>Particulars</center>
+                    </th>
+                    <th>
+                        <center>Increased By</center>
+                    </th>
+                    <th>
+                        <center>Decreased By</center>
+                    </th>
+                    <th>
+                        <center>OD Chg. Due</center>
+                    </th>
+                    <th>
+                        <center>OD Chg. Paid</center>
+                    </th>
+                    <th>
+                        <center>Bounce Chg. Due</center>
+                    </th>
+                    <th>
+                        <center>Bounce Chg. Paid</center>
+                    </th>
+                </tr>
+            </thead>
+            <apex:variable value="{!0.00}" var="IncreasedBy"/>
+            <apex:variable value="{!0.00}" var="DecreasedBy"/>
+            <apex:variable value="{!0.00}" var="ODChgDue"/>
+            <apex:variable value="{!0.00}" var="ODChgPaid"/>
+            <apex:variable value="{!0.00}" var="BounceChgDue"/>
+            <apex:variable value="{!0.00}" var="BounceChgPaid"/>
+            <apex:repeat value="{!statementOfAccountDetail}" var="key">
+                <apex:variable var="IncreasedBy" value="{!IncreasedBy + key.increasedBy}" />
+                <apex:variable var="DecreasedBy" value="{!DecreasedBy + key.DecreasedBy}" />
+                <apex:variable var="ODChgDue" value="{!ODChgDue + key.odChargesDue}" />
+                <apex:variable var="ODChgPaid" value="{!ODChgPaid + key.odChargesPaid}" />
+                <apex:variable var="BounceChgDue" value="{!BounceChgDue + key.bounceChargesDue}" />
+                <apex:variable var="BounceChgPaid" value="{!BounceChgPaid + key.bounceChargesPaid}" />
+                <tr>
+                    <td align="center" > {!key.dateOfSOA} </td>
+                    <td align="center">{!key.valueDate}</td>
+                    <td align="center">{!key.particulars}</td>
+                    <td align="center" >
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!key.increasedBy}" />
+                        </apex:outputText>
+                    </td>
+                    <td align="center">
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!key.decreasedBy}" />
+                        </apex:outputText>
+                    </td>
+                    <td align="center">
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!key.odChargesDue}" />
+                        </apex:outputText>
+                    </td>
+                    <td align="center">
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!key.odChargesPaid}" />
+                        </apex:outputText>
+                    </td>
+                    <td align="center">
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!key.bounceChargesDue}" />
+                        </apex:outputText>
+                    </td>
+                    <td align="center">
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!key.bounceChargesPaid}" />
+                        </apex:outputText>
+                    </td>
+                </tr>
+            </apex:repeat>
+            <tr>
+                <td>
+                    <b>
+                        <center>Total</center>
+                    </b>
+                </td>
+                <td></td>
+                <td></td>
+                <td>
+                    <center>
+                        <apex:outputText value="{0, number, #,##0.00}">
+                            <apex:param value="{!IncreasedBy}" />
+                        </apex:outputText>
+                    </center>
+                </td>
+                <td>
+                    <center>
+                        <apex:outputText value="{0, number, ##,##,##,##0.00}">
+                            <apex:param value="{!DecreasedBy}" />
+                        </apex:outputText>
+                    </center>
+                </td>
+                <td>
+                    <center>
+                        <apex:outputText value="{0, number, ##,##,##,##0.00}">
+                            <apex:param value="{!ODChgDue}" />
+                        </apex:outputText>
+                    </center>
+                </td>
+                <td>
+                    <center>
+                        <apex:outputText value="{0, number, ##,##,##,##0.00}">
+                            <apex:param value="{!ODChgPaid}" />
+                        </apex:outputText>
+                    </center>
+                </td>
+                <td>
+                    <center>
+                        <apex:outputText value="{0, number, ##,##,##,##0.00}">
+                            <apex:param value="{!BounceChgDue}" />
+                        </apex:outputText>
+                    </center>
+                </td>
+                <td>
+                    <center>
+                        <apex:outputText value="{0, number, ##,##,##,##0.00}">
+                            <apex:param value="{!BounceChgPaid}" />
+                        </apex:outputText>
+                    </center>
+                </td>
+            </tr>
+        </table>
+        <center>
+            <h6>
+                THIS IS A COMPUTER GENERATED STATEMENT AND DOES NOT REQUIRE A SIGNATURE<br/>
+                <br/>  <br/>  <br/>  <br/>  <br/>
+                ***END OF REPORT***
+            </h6>
+        </center>
+    </apex:outputPanel>
+</apex:page>

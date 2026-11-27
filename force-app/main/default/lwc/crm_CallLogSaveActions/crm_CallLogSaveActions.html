@@ -1,0 +1,18 @@
+<template>
+    <div class="slds-p-around_small">
+        <p class="slds-m-bottom_medium">Case created successfully. Choose an action:</p>
+        <div class="slds-grid slds-grid_align-end">
+            <lightning-button
+                class="slds-m-right_small"
+                variant="neutral"
+                label="Save + New"
+                onclick={handleSaveNew}>
+            </lightning-button>
+            <lightning-button
+                variant="brand"
+                label="Save"
+                onclick={handleSave}>
+            </lightning-button>
+        </div>
+    </div>
+</template>

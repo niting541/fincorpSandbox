@@ -1,0 +1,14 @@
+<apex:page controller="CRM_GenericPdfPreviewCtrl">
+    <apex:outputPanel rendered="{!hasError}">
+        <div style="color:red;font-weight:bold;">
+            {!errorMsg}
+        </div>
+    </apex:outputPanel>
+
+    <apex:outputPanel rendered="{!!hasError}">
+        <iframe
+            src="data:application/pdf;base64,{!base64Pdf}"
+            style="width:100%;height:100vh;border:none;">
+        </iframe>
+    </apex:outputPanel>
+</apex:page>

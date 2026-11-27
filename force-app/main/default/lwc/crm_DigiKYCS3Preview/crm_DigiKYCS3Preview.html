@@ -1,0 +1,39 @@
+<template>
+    <template if:true={documents}>
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+            <thead if:true={isDocument}>
+                <tr class="slds-line-height_reset">
+                    <th class="" scope="col">
+                        <a class="slds-th__action slds-text-link_reset" href="javascript:void(0);" role="button"
+                            tabindex="0" onclick={sortRecs} name="Name">
+                            {documentName}
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+            <thead if:false={isDocument}>
+                <tr class="slds-line-height_reset">
+                    <th class="" scope="col">
+                        <a class="slds-th__action slds-text-link_reset" href="javascript:void(0);" role="button"
+                            tabindex="0" onclick={sortRecs} name="Name">
+                            {noDocuments}
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <template for:each={documents} for:item="docu">
+                    <tr class="slds-hint-parent" key={docu.docKey}>
+                        <td data-label={docu.docName}>
+                            <lightning-button variant="base" id={docu.docKey} label={docu.docKey} title={docu.docName}
+                                onclick={showpopup}></lightning-button>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </template>
+    <template if:true={spinner}>
+       <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+    </template>
+</template>

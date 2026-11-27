@@ -1,0 +1,166 @@
+<template>
+    <div style="position: relative;">
+        <lightning-record-edit-form object-api-name={label.Case} onsuccess={handleSuccess} onsubmit={validateFields}
+            onerror={handleError} record-type-id={rec.RecordTypeId}>
+            <template if:true={query_SubQuery_Details}>
+                <div class="slds-grid slds-wrap">
+                    <template for:each={query_SubQuery_Details} for:item="field">
+                        <div key={field.Id} class="slds-col slds-size_1-of-2">
+                            <lightning-input-field field-name={field.APIName} value={field.Value} class="validate"
+                                required={field.Required} onchange={handleCaseType} read-only={field.ReadOnly} disabled={isFieldDisabled}>
+                            </lightning-input-field>
+                        </div>
+                    </template>
+                    <template for:each={fields} for:item="field" for:index="index">
+                        <template if:false={index}>
+                            <div class="slds-col slds-size_1-of-2" key={field.Id}>
+                                <lightning-combobox name="Channel" label="Channel" placeholder="--None--"
+                                    options={channelOptions} onchange={handleChannelChange} value={selectedOriginValue} disabled={isFieldDisabled}
+                                    variant="label-inline" required="true" class="validate" ></lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2" key={field.Id}>
+                                <template if:true={caseSourceValue}>
+                                <lightning-combobox name="Source" label="Source" placeholder="--None--"
+                                    options={sourceOptions} onchange={handleSourceChange} value={sourceValue} disabled={isFieldDisabled}
+                                    variant="label-inline" required="true" class="validate"></lightning-combobox>
+                                </template>
+                                <template if:false={caseSourceValue}>
+                                    <lightning-input type="text" label="Source" value={rec.CRM_Source__c} variant="label-inline" 
+                                    required="true"  disabled={disableSourceField> </lightning-input>
+                                </template>
+                            </div>
+                        </template>
+                        <div key={field.Id} class="slds-col slds-size_1-of-2">
+                            <lightning-input-field field-name={field.APIName} value={field.Value}
+                                required={field.Required} onchange={handleChange} read-only={field.ReadOnly}
+                                disabled={field.Disabled} class="validate">
+                            </lightning-input-field>
+                        </div>
+                    
+                </template>
+                <!--LCPS-1103 Start-->
+                <template if:true={showEscalationType}>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input-field
+                            field-name="CRM_Escalation_Type__c"
+                            value={rec.CRM_Escalation_Type__c}
+                            class="validate" 
+                            required>
+                        </lightning-input-field>
+                    </div>
+                </template>
+                <template if:true={showAssignToHFCLDate}>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="date"
+                            name="assignToHFCLDate"
+                            label="Assign to HFCL Date"
+                            value={assignToHFCLDate}
+                            required
+                            onchange={handleAssignToHFCLDateChange}
+                            class="validate">
+                        </lightning-input>
+                    </div>
+                </template>
+                <!--LCPS-1103 End-->
+                 <template if:true={showEmailCheckbox}>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Email To CC" type="checkbox" onchange= {handleCCAddress} checked= {CCAddress}>
+                        </lightning-input>
+                    </div>
+                    </template>
+                    <!-- UPDATED: Call Log Case Flow - Case Primary only when Case fields are visible -->
+                    <template if:true={showCasePrimaryField}>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input
+                                type="checkbox"
+                                label="Case Primary"
+                                name="casePrimary"
+                                checked={casePrimary}
+                                onchange={handleCasePrimaryChange}
+                                class="validate">
+                            </lightning-input>
+                        </div>
+                    </template>
+                    <template if:false={personEmailValue}>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input-field field-name="CRM_Person_Email__c" value={personEmail} class="validate" >
+                            </lightning-input-field>
+                        </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input-field
+                            field-name="CRM_IVR_Call_Log__c"
+                            value={IVRCallLog} disabled={isIVRCallLogDisabled}>
+                        </lightning-input-field>
+                    </div>
+                    </template>
+                    <template if:true={socialMediaInput}>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input-field 
+                                field-name="CRM_Social_Media_Ticket_ID__c" 
+                                required
+                                class="validate">
+                            </lightning-input-field>
+                        </div>
+                    </template>
+                    
+                    
+                    
+                    <div class="slds-col slds-size_1-of-1 slds-p-bottom_x-small popover-custom">
+                        <template if:false={isValid}>
+                            <section aria-describedby="dialog-body-id-109" aria-labelledby="dialog-heading-id-1"
+                                class="popover-fullWidth slds-popover_error slds-nubbin_bottom-left" role="dialog">
+                                <lightning-button-icon icon-name="utility:close" variant="bare" onclick={handleClose}
+                                    class="slds-button slds-button_icon slds-button_icon-small slds-float_right slds-popover__close slds-button_icon-inverse color-white"></lightning-button-icon>
+                                <header class="slds-popover__header">
+                                    <div class="slds-media slds-media_center slds-has-flexi-truncate ">
+                                        <div class="slds-media__figure">
+                                            <span class="slds-icon_container slds-icon-utility-error">
+                                                <lightning-button-icon icon-name="utility:error" tooltip={errorMessage}
+                                                    variant="bare" class="color-white"></lightning-button-icon>
+                                            </span>
+                                        </div>
+                                        <div class="slds-media__body">
+                                            <h2 class="slds-truncate slds-text-heading_medium" id="dialog-heading-id-1"
+                                                title="We hit a snag.">
+                                                We hit a snag.</h2>
+                                        </div>
+                                    </div>
+                                </header>
+                                <div class="slds-popover__body" id="dialog-body-id-109">
+                                    <p>{errorMessage}</p>
+                                </div>
+                            </section>
+                        </template>
+                    </div>
+                </div>
+                <div class="slds-p-bottom_xx-small">
+                    <div class="slds-float_left slds-p-bottom_xx-small">
+                        <template if:false={isValid}>
+                            <lightning-button-icon icon-name="utility:error" variant="bare"
+                                class="color-red"></lightning-button-icon>
+                        </template>
+                    </div>
+                    <div class="slds-float_right slds-p-bottom_xx-small" data-id="submitButton">
+                        <lightning-button class="slds-m-left_x-small" type="button" variant="brand-outline"
+                            label="Previous" onclick={handleBack}></lightning-button>
+                        <!-- UPDATED: Call Log Case Flow - Save / Save + New instead of Submit -->
+                        <template if:true={showCasePrimary}>
+                            <lightning-button class="slds-m-left_x-small" type="submit" variant="neutral"
+                                label="Save + New" name="SaveNew" onclick={handleSaveNewClick}></lightning-button>
+                            <lightning-button class="slds-m-left_x-small" type="submit" variant="brand"
+                                label="Save" name="Save" onclick={handleSaveClick}></lightning-button>
+                        </template>
+                        <template if:false={showCasePrimary}>
+                            <lightning-button type="submit" variant="brand" label={submitLabel}
+                                class="slds-m-left_x-small"></lightning-button>
+                        </template>
+                    </div>
+                </div>
+            </template>
+            <template if:false={isLoading}>
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </template>
+        </lightning-record-edit-form>
+    </div>
+</template>

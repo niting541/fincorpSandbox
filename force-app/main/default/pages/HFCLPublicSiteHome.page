@@ -1,0 +1,15 @@
+<apex:page standardStylesheets="true" showHeader="false">
+    <apex:includeLightning />    
+    <div id="LwcId" />
+    <script>
+    $Lightning.use("c:HFCLPublicSiteApp", function() {
+        $Lightning.createComponent("c:HFCLPublicSiteComp",
+                                   {recordId : '{!$CurrentPage.parameters.Id}',
+                                    actionType :'{!$CurrentPage.parameters.action}'
+                                   },
+                                   "LwcId", // the Id of div tag where your component will be rendered
+                                   function(cmp) {
+                                   });
+    });
+    </script>
+</apex:page>

@@ -1,0 +1,46 @@
+<template>
+	<template if:true={errormessage}>
+		<div class="slds-text-heading_medium slds-text-align_center slds-notify slds-notify_alert slds-alert_error" role="alert">
+			{errormessage}
+		</div>
+	</template>
+	<template if:true={getLoanRelatedChargeDetails}>
+		<div class="c-container slds-box">
+			<lightning-layout multiple-rows="true">
+				<div class="slds-grid slds-wrap">
+					<template for:each={getLoanRelatedChargeDetails} for:item="chargeInfo">
+						<div class="slds-col slds-size_6-of-12" key={chargeInfo.fldLabel}>
+							<lightning-layout-item class="wrapped-content" padding="top-small" size="12"
+								small-device-size="6" medium-device-size="6">
+								<lightning-layout multiple-rows="true" class="margin-right-15px">
+									<lightning-layout-item class="slds-has-flexi-truncate slds-p-right_small" size="12"
+										small-device-size="6" medium-device-size="6">
+										<template if:true={chargeInfo.faceValue}>
+											<div class="wrapped-content"> {chargeInfo.faceValue} </div>
+										</template>
+										<template if:false={chargeInfo.faceValue}>
+											{chargeInfo.fldLabel}
+										</template>
+									</lightning-layout-item>
+									<lightning-layout-item class="slds-has-flexi-truncate slds-p-left_small" size="12"
+										small-device-size="6" medium-device-size="6">
+										<div class="page-section page-right">
+											<template if:true={chargeInfo.fldValue}>
+												{chargeInfo.fldValue}
+											</template>
+											<template if:false={chargeInfo.fldValue}>
+												0
+											</template>
+										</div>
+									</lightning-layout-item>
+									<lightning-layout-item class="solid" size="12" small-device-size="12"
+										medium-device-size="12"></lightning-layout-item>
+								</lightning-layout>
+							</lightning-layout-item>
+						</div>
+					</template>
+				</div>
+			</lightning-layout>
+		</div>
+	</template>
+</template>

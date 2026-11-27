@@ -1,0 +1,414 @@
+<template>
+<template if:false={isEmailFlow}>
+<lightning-card title="Cross Sell Offers" icon-name="custom:custom18">
+
+    <div slot="actions">
+        <lightning-button-icon
+            icon-name="utility:refresh"
+            alternative-text="Refresh"
+            title="Refresh Offers"
+            onclick={handleRefresh}
+            disabled={isLoading}>
+        </lightning-button-icon>
+    </div>
+
+    <div class="slds-p-around_medium">
+
+        <!-- ── Loading ───────────────────────────────────────────────── -->
+        <template if:true={isLoading}>
+            <div class="slds-align_absolute-center slds-p-around_large">
+                <lightning-spinner alternative-text="Fetching offers…" size="medium"></lightning-spinner>
+                <p class="slds-m-top_medium slds-text-color_weak">
+                    Fetching cross sell offers, please wait…
+                </p>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+
+            <!-- ── Error ─────────────────────────────────────────────── -->
+            <template if:true={hasError}>
+                <div class={errorBoxClass}>
+                    <div class="crm-error__icon-wrap">
+                        <lightning-icon icon-name={errorIcon} alternative-text="Error" size="small"></lightning-icon>
+                    </div>
+                    <div class="crm-error__content">
+                        <p class="crm-error__title">{errorTitle}</p>
+                        <p class="crm-error__msg">{error}</p>
+                    </div>
+                </div>
+            </template>
+
+            <template if:false={hasError}>
+
+                <!-- ═══ SECTION 1 — Pitchable (cards, paginated) ════════ -->
+                <template if:true={hasPitchable}>
+                    <div class="section-head">
+                        <lightning-icon icon-name="utility:offline_briefcase" size="small" class="slds-m-right_x-small"></lightning-icon>
+                        <span class="section-head__title">Offers to Pitch</span>
+                        <lightning-badge label={pitchableCountLabel} class="slds-m-left_small"></lightning-badge>
+                    </div>
+
+                    <div class="slds-grid slds-wrap slds-gutters_small slds-m-top_small">
+                        <template for:each={pagedOffers} for:item="offer">
+                            <div key={offer.id}
+                                    class="slds-col slds-size_1-of-1 slds-m-bottom_small">
+
+                                <div class="offer-card"
+                                        data-sfid={offer.sfId}
+                                        onclick={handleOfferSelect}
+                                        role="button"
+                                        tabindex="0">
+
+                                    <div class="offer-card__header">
+                                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <p class="offer-card__badge">{offer.productName}</p>
+                                                <h3 class="offer-card__title">{offer.customerName}</h3>
+                                                <p class="offer-card__sub">{offer.agency}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <span class="category-pill">{offer.status}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="offer-card__body">
+                                        <div class="amount-row slds-m-bottom_x-small">
+                                            <div class="amount-block">
+                                                <span class="amount-block__label">Min Loan</span>
+                                                <span class="amount-block__val">₹{offer.minAmtFmt}</span>
+                                            </div>
+                                            <div class="amount-sep">→</div>
+                                            <div class="amount-block">
+                                                <span class="amount-block__label">Max Loan</span>
+                                                <span class="amount-block__val amount-block__val--hi">₹{offer.maxAmtFmt}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="info-grid">
+                                            <div class="info-grid__item">
+                                                <span class="info-grid__label">Valid Till</span>
+                                                <span class="info-grid__val info-grid__val--date">{offer.offerEndDate}</span>
+                                            </div>
+                                        </div>
+
+                                        <template if:true={offer.subOffersExist}>
+                                            <div class="slds-m-top_x-small">
+                                                <p class="info-grid__label slds-m-bottom_xx-small">Available Tenures</p>
+                                                <div class="tenure-pills">
+                                                    <template for:each={offer.subOffers} for:item="sub">
+                                                        <span key={sub.tenure} class="tenure-pill">
+                                                            {sub.tenure}M — ₹{sub.amount}
+                                                        </span>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </template>
+
+                                        <div class="slds-m-top_small">
+                                            <lightning-button
+                                                label="Pitch Offer"
+                                                variant="brand"
+                                                icon-name="utility:edit"
+                                                data-sfid={offer.sfId}
+                                                onclick={handleEditClick}>
+                                            </lightning-button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Pagination bar (only when more than one page) -->
+                    <template if:true={showPagination}>
+                        <div class="pager">
+                            <lightning-button-icon
+                                icon-name="utility:chevronleft"
+                                alternative-text="Previous"
+                                title="Previous"
+                                onclick={handlePrevPage}
+                                disabled={isFirstPage}>
+                            </lightning-button-icon>
+                            <span class="pager__label">{pageLabel}</span>
+                            <lightning-button-icon
+                                icon-name="utility:chevronright"
+                                alternative-text="Next"
+                                title="Next"
+                                onclick={handleNextPage}
+                                disabled={isLastPage}>
+                            </lightning-button-icon>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- ═══ SECTION 2 — Pitched (table, navigation) ════════ -->
+                <template if:true={hasPitched}>
+                    <div class="section-head slds-m-top_medium">
+                        <lightning-icon icon-name="utility:check" size="small" class="slds-m-right_x-small"></lightning-icon>
+                        <span class="section-head__title">Pitched Offers</span>
+                    </div>
+
+                    <table class="pitched-table slds-m-top_small">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Max Loan</th>
+                                <th>Valid Till</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={pitchedOffers} for:item="row">
+                                <tr key={row.id} class="pitched-row" data-id={row.id} onclick={handleRowNavigate}>
+                                    <td>{row.productName}</td>
+                                    <td>{row.customerName}</td>
+                                    <td><span class="status-chip">{row.status}</span></td>
+                                    <td>₹{row.maxAmtFmt}</td>
+                                    <td>{row.offerEndDate}</td>
+                                    <td class="slds-text-align_right">
+                                        <lightning-icon icon-name="utility:chevronright" size="x-small"></lightning-icon>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </template>
+
+                <!-- Empty -->
+                <template if:false={hasPitchable}>
+                    <template if:false={hasPitched}>
+                        <div class="empty-state">
+                            <lightning-icon icon-name="utility:info_alt" size="large"></lightning-icon>
+                            <p class="empty-state__title">No Active Offers</p>
+                            <p class="empty-state__sub">No pre-approved offers found for this application.</p>
+                        </div>
+                    </template>
+                </template>
+
+            </template><!-- /if:false hasError -->
+        </template><!-- /if:false isLoading -->
+    </div>
+</lightning-card>
+
+<!-- ── Pitch Modal ───────────────────────────────────────────────────── -->
+<template if:true={showModal}>
+    <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+        <div class="slds-modal__container">
+            <header class="slds-modal__header">
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    class="slds-modal__close"
+                    variant="bare-inverse"
+                    alternative-text="Close"
+                    onclick={handleModalClose}>
+                </lightning-button-icon>
+                <h2 class="slds-modal__title slds-hyphenate">Pitch Offer</h2>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_medium">
+                <template if:true={modalOffer}>
+                    <p class="slds-m-bottom_small slds-text-body_small slds-text-color_weak">
+                        {modalOffer.productName} — {modalOffer.customerName} — ₹{modalOffer.minAmtFmt} to ₹{modalOffer.maxAmtFmt}
+                    </p>
+                </template>
+
+                <lightning-combobox
+                    name="status"
+                    label="Pitching Status"
+                    placeholder="Select status"
+                    options={statusOptions}
+                    value={modalStatus}
+                    onchange={handleStatusChange}
+                    required
+                    class="slds-m-bottom_small">
+                </lightning-combobox>
+
+                <template if:true={showRemarksInput}>
+                    <lightning-textarea
+                        name="remarks"
+                        label="Remarks"
+                        value={modalRemarks}
+                        onchange={handleRemarksChange}
+                        placeholder="Remarks (mandatory for Not Interested)">
+                    </lightning-textarea>
+                </template>
+
+                <template if:true={modalError}>
+                    <div class="crm-error crm-error--info slds-m-top_small">
+                        <div class="crm-error__content">
+                            <p class="crm-error__msg">{modalError}</p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <footer class="slds-modal__footer">
+                <lightning-button label="Cancel" onclick={handleModalClose} class="slds-m-right_x-small"></lightning-button>
+                <lightning-button label="Save" variant="brand" onclick={handleSave} disabled={isSaving}></lightning-button>
+            </footer>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</template>
+
+</template>
+
+<!-- EMAIL I'M INTERESTED FLOW -->
+<template if:true={isEmailFlow}>
+
+     <!-- Processing -->
+    <template if:true={isLoading}>
+        <div class="email-page">
+             <div class="email-background-shape email-background-shape--one"></div>
+            <div class="email-background-shape email-background-shape--two"></div>
+
+
+            <div class="email-message-card">
+
+                <!-- Hero FinCorp Logo -->
+                <div class="email-logo-wrap">
+                    <img
+                        src={logoUrl}
+                        alt="Hero FinCorp"
+                        class="email-logo"
+                    />
+                </div>
+                <div class="email-processing-icon">
+                    <lightning-spinner
+                        alternative-text="Processing your request..."
+                        size="medium">
+                    </lightning-spinner>
+                </div>
+
+                <p class="email-processing-text">
+                    Processing your request, please wait...
+                </p>
+
+            </div>
+
+        </div>
+    </template>
+
+    <!-- Success -->
+    <template if:true={isEmailSuccess}>
+        <div class="email-page">
+             <!-- Decorative Background -->
+            <div class="email-background-shape email-background-shape--one"></div>
+            <div class="email-background-shape email-background-shape--two"></div>
+            <div class="email-message-card">
+
+                <!-- Hero FinCorp Logo -->
+                <div class="email-logo-wrap">
+                    <img
+                        src={logoUrl}
+                        alt="Hero FinCorp"
+                        class="email-logo"
+                    />
+                </div>
+
+                <!-- Success Icon -->
+                <div class="email-success-circle">
+
+                    <lightning-icon
+                        icon-name="utility:success"
+                        alternative-text="Success"
+                        size="medium"
+                        class="email-success-icon">
+                    </lightning-icon>
+
+                </div>
+
+                <h1 class="email-title">
+                    Thank you for your interest!
+                </h1>
+
+                <p class="email-description">
+                    You can continue your application here:
+                </p>
+
+                <a
+                    href="https://loyaltyloans.herofincorp.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="email-continue-button">
+
+                    Continue Application
+
+                </a>
+
+                <div class="email-divider"></div>
+
+                <p class="email-contact-message">
+                    Our team will contact you within
+                    <strong> 24 working hours.</strong>
+                </p>
+                <div class="email-brand-footer">
+
+                    <span class="email-brand-footer-dot"></span>
+
+                    <span>
+                        Hero FinCorp
+                    </span>
+
+                </div>
+
+
+            </div>
+        </div>
+    </template>
+
+    <!-- Error -->
+    <template if:true={error}>
+        <div class="email-page">
+             <!-- Decorative Background -->
+            <div class="email-background-shape email-background-shape--one"></div>
+            <div class="email-background-shape email-background-shape--two"></div>
+            <div class="email-message-card email-error-card">
+
+                <!-- Hero FinCorp Logo -->
+                <div class="email-logo-wrap">
+                    <img
+                        src={logoUrl}
+                        alt="Hero FinCorp"
+                        class="email-logo"
+                    />
+                </div>
+
+                 <div class="email-error-circle">
+
+                    <lightning-icon
+                        icon-name="utility:error"
+                        alternative-text="Error"
+                        size="medium"
+                        class="email-error-icon">
+                    </lightning-icon>
+
+                </div>
+
+                <h1 class="email-title">
+                    Unable to Process Request
+                </h1>
+
+                <p class="email-contact-message">
+                    {error}
+                </p>
+                 <div class="email-brand-footer">
+
+                    <span class="email-brand-footer-dot"></span>
+
+                    <span>
+                        Hero FinCorp
+                    </span>
+
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+</template>
+</template>

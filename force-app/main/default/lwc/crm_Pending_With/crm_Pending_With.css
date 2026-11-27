@@ -1,0 +1,53 @@
+.pending-card {
+    background: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 8px;
+    padding: 14px 16px;
+    min-height: 70px;
+    box-sizing: border-box;
+}
+
+.loading-container {
+    position: relative;
+    min-height: 45px;
+}
+
+.pending-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444444;
+}
+
+.pending-value {
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #181818;
+}
+
+.pending-at {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #555555;
+}
+
+.no-pending {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #666666;
+}
+
+.error-message {
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: #fef1ee;
+    color: #ba0517;
+    font-size: 12px;
+}

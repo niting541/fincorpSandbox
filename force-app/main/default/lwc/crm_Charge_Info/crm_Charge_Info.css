@@ -1,0 +1,19 @@
+.c-container {
+    border: 1px solid #d8dde6;
+    margin: 10px 0 20px 0;
+}
+.field-title{
+     font-weight: 600;     
+}
+.wrapped-content{
+    overflow-wrap: break-word;
+}
+.solid {
+  border-top: 1px solid rgb(230, 228, 228);
+  margin-top: 8px;
+  margin-bottom: 8px;
+  margin-right: 10px;
+}
+.margin-right-15px {
+    margin-right: 15px;
+}

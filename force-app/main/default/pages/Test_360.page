@@ -1,0 +1,20 @@
+<apex:page >
+<apex:includeLightning /><div id="lightningComponent" />
+   <script>
+        var senderNumber = '{!JSENCODE($CurrentPage.parameters.senderNumber)}';
+        var agentId = '{!JSENCODE($CurrentPage.parameters.homeId)}';
+        var recordId = '{!JSENCODE($CurrentPage.parameters.Id)}'?'{!JSENCODE($CurrentPage.parameters.Id)}':'{!JSENCODE($CurrentPage.parameters.recordId)}';
+        var session = '{!JSENCODE($Api.Session_ID)}';
+        var wurl ='{!JSENCODE($Site.CurrentSiteUrl)}';
+        if(wurl != '' && wurl.length >2)
+          wurl = wurl.substring(0,wurl.length-1);
+        
+        $Lightning.use("c:ConversationApp_360", function() {
+            $Lightning.createComponent("tdc_tsw:Incoming_SMS_Alert",
+            {
+                 
+            },"lightningComponent",function(cmp) {});
+        });
+        
+    </script>
+</apex:page>

@@ -1,0 +1,734 @@
+/* ── Section heads ──────────────────────────────────────────────────────── */
+.section-head {
+    display: flex;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #E5E5E5;
+}
+.section-head__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #032D60;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+/* ── Inline Error Block ─────────────────────────────────────────────────── */
+.crm-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border-left: 4px solid;
+    margin-bottom: 4px;
+}
+.crm-error--warn {
+    background: #FFFBF0;
+    border-left-color: #E8A000;
+    border-top: 1px solid #F5D78A;
+    border-right: 1px solid #F5D78A;
+    border-bottom: 1px solid #F5D78A;
+}
+.crm-error--info {
+    background: #F3F8FF;
+    border-left-color: #0176D3;
+    border-top: 1px solid #C9DEF5;
+    border-right: 1px solid #C9DEF5;
+    border-bottom: 1px solid #C9DEF5;
+}
+.crm-error__icon-wrap { flex-shrink: 0; margin-top: 2px; }
+.crm-error__content   { flex: 1; }
+.crm-error__title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.4px; margin: 0 0 4px 0; color: #444;
+}
+.crm-error--warn .crm-error__title { color: #7A4F00; }
+.crm-error--info .crm-error__title { color: #032D60; }
+.crm-error__msg { font-size: 12px; margin: 0; color: #555; line-height: 1.5; }
+
+/* ── Offer Card ─────────────────────────────────────────────────────────── */
+.offer-card {
+    border: 1px solid #DDDBDA; border-radius: 8px; background: #fff;
+    cursor: pointer; transition: box-shadow .15s ease, border-color .15s ease;
+    overflow: hidden; height: 100%; display: flex; flex-direction: column;
+}
+.offer-card:hover     { box-shadow: 0 4px 14px rgba(0,0,0,.13); border-color: #0176D3; }
+.offer-card--selected { border: 2px solid #0176D3; box-shadow: 0 0 0 3px rgba(1,118,211,.15); }
+
+.offer-card__header {
+    background: linear-gradient(135deg, #032D60 0%, #0176D3 100%);
+    padding: 11px 14px; color: #fff;
+}
+.offer-card__badge { font-size: 10px; font-weight: 700; letter-spacing: .6px;
+    text-transform: uppercase; color: rgba(255,255,255,.7); margin: 0 0 2px; }
+.offer-card__title { font-size: 13px; font-weight: 700; color: #fff; margin: 0 0 2px; line-height: 1.3; }
+.offer-card__sub   { font-size: 11px; color: rgba(255,255,255,.75); margin: 0; }
+
+.category-pill {
+    display: inline-block; background: rgba(255,255,255,.2); color: #fff;
+    border: 1px solid rgba(255,255,255,.4); border-radius: 20px;
+    padding: 2px 10px; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .4px;
+}
+
+.offer-card__body { padding: 12px 14px; flex: 1; }
+
+.amount-row {
+    display: flex; align-items: center; gap: 8px;
+    background: #F3F3F3; border-radius: 6px; padding: 8px 12px;
+}
+.amount-block { flex: 1; display: flex; flex-direction: column; }
+.amount-block__label { font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .4px; color: #706E6B; margin-bottom: 2px; }
+.amount-block__val    { font-size: 14px; font-weight: 700; color: #032D60; }
+.amount-block__val--hi { color: #0176D3; }
+.amount-sep { font-size: 16px; color: #AEAAAA; }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; margin-top: 8px; }
+.info-grid__item  { display: flex; flex-direction: column; }
+.info-grid__label { font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .4px; color: #706E6B; margin: 0 0 1px; }
+.info-grid__val   { font-size: 11px; font-weight: 500; color: #181818; margin: 0; word-break: break-word; }
+.info-grid__val--date { color: #2E844A; font-weight: 700; }
+
+.tenure-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.tenure-pill  {
+    display: inline-block; background: #E8F4FF; color: #0176D3;
+    border: 1px solid #C9E0F5; border-radius: 20px;
+    padding: 2px 9px; font-size: 10px; font-weight: 700;
+}
+
+.selected-bar {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    background: #0176D3; color: #fff; font-size: 11px; font-weight: 700; padding: 5px;
+}
+
+/* ── Pagination bar (Section 1) ─────────────────────────────────────────── */
+.pager {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin-top: 4px; padding: 6px 0;
+}
+.pager__label {
+    font-size: 12px; font-weight: 700; color: #032D60;
+    min-width: 52px; text-align: center;
+}
+
+/* ── Detail Panel (kept for reference; not used after pagination) ────────── */
+.detail-panel { border: 1px solid #D2E4F5; border-radius: 8px; overflow: hidden; }
+.detail-panel__header {
+    display: flex; align-items: center; background: #EAF4FF; padding: 10px 16px;
+    font-size: 13px; font-weight: 700; color: #032D60; border-bottom: 1px solid #D2E4F5;
+}
+.detail-panel__body { padding: 14px 16px; background: #FAFCFF; }
+
+.tenure-result {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    background: #E8F4FF; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px;
+}
+.tenure-result__item  { display: flex; flex-direction: column; min-width: 100px; }
+.tenure-result__label { font-size: 9px; font-weight: 700; text-transform: uppercase;
+    color: #706E6B; margin-bottom: 2px; }
+.tenure-result__val   { font-size: 14px; font-weight: 700; color: #032D60; }
+
+.tenure-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.tenure-table th, .tenure-table td {
+    border: 1px solid #D3D3D3; padding: 5px 10px; text-align: center;
+}
+.tenure-table th { background: #032D60; color: #fff; font-weight: 700; font-size: 10px; }
+.tenure-table td { background: #fff; color: #181818; }
+
+/* ── Pitched Table (Section 2) ──────────────────────────────────────────── */
+.pitched-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pitched-table th {
+    background: #F3F3F3; color: #444; font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: .4px;
+    padding: 8px 12px; text-align: left; border-bottom: 2px solid #DDD;
+}
+.pitched-table td { padding: 9px 12px; border-bottom: 1px solid #ECECEC; color: #181818; }
+.pitched-row { cursor: pointer; transition: background .12s ease; }
+.pitched-row:hover { background: #F3F8FF; }
+.status-chip {
+    display: inline-block; background: #E8F4FF; color: #0176D3;
+    border: 1px solid #C9E0F5; border-radius: 20px;
+    padding: 2px 10px; font-size: 10px; font-weight: 700;
+}
+
+/* ── Empty State ────────────────────────────────────────────────────────── */
+.empty-state { text-align: center; padding: 32px 16px; }
+.empty-state__title { font-size: 15px; font-weight: 700; color: #3E3E3C; margin: 10px 0 4px; }
+.empty-state__sub   { font-size: 12px; color: #706E6B; margin: 0; }
+
+/* ================================================================
+   HERO FINCORP - EMAIL I'M INTERESTED PAGE
+   UI ONLY
+   ================================================================ */
+
+
+/* ================================================================
+   PAGE BACKGROUND
+   ================================================================ */
+
+.email-page {
+    position: relative;
+
+    min-height: 100vh;
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 32px 20px;
+
+    overflow: hidden;
+
+    /*
+     * Hero FinCorp inspired soft green / white background
+     */
+    background:
+        radial-gradient(
+            circle at 10% 15%,
+            rgba(0, 214, 57, 0.12),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 85%,
+            rgba(0, 91, 69, 0.10),
+            transparent 32%
+        ),
+        linear-gradient(
+            135deg,
+            #F4FAF7 0%,
+            #F8FBFA 50%,
+            #EEF7F3 100%
+        );
+}
+
+
+/* ================================================================
+   DECORATIVE BACKGROUND SHAPES
+   ================================================================ */
+
+.email-background-shape {
+    position: absolute;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+
+    filter: blur(2px);
+}
+
+
+.email-background-shape--one {
+    width: 420px;
+    height: 420px;
+
+    top: -220px;
+    left: -180px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(0, 214, 57, 0.08) 0%,
+            rgba(0, 214, 57, 0) 70%
+        );
+}
+
+
+.email-background-shape--two {
+    width: 500px;
+    height: 500px;
+
+    right: -240px;
+    bottom: -260px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(0, 91, 69, 0.08) 0%,
+            rgba(0, 91, 69, 0) 70%
+        );
+}
+
+
+/* ================================================================
+   MAIN CARD
+   ================================================================ */
+
+.email-message-card {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 560px;
+
+    padding: 40px 38px 32px;
+
+    text-align: center;
+
+    background: #FFFFFF;
+
+    border: 1px solid #DCEBE4;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 18px 45px rgba(0, 70, 50, 0.10),
+        0 5px 15px rgba(0, 0, 0, 0.04);
+
+    overflow: hidden;
+}
+
+
+/* ================================================================
+   GREEN TOP ACCENT
+   ================================================================ */
+
+.email-message-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 5px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #00D639 0%,
+            #00B83A 45%,
+            #005B45 100%
+        );
+}
+
+
+/* ================================================================
+   HERO FINCORP LOGO
+   ================================================================ */
+
+.email-logo-wrap {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 200px;
+    height: 68px;
+
+    margin: 0 auto 24px;
+
+    padding: 8px 14px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #DCEBE4;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 4px 12px rgba(0, 91, 69, 0.07);
+}
+
+
+.email-logo {
+    display: block;
+
+    width: 175px;
+    max-width: 175px;
+
+    height: auto;
+    max-height: 50px;
+
+    object-fit: contain;
+
+    transform: scale(1.08);
+}
+
+
+/* ================================================================
+   SUCCESS ICON
+   ================================================================ */
+
+.email-success-circle {
+    width: 66px;
+    height: 66px;
+
+    margin: 0 auto 20px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #E7F8ED;
+
+    box-shadow:
+        0 0 0 8px #F2FBF5;
+}
+
+
+.email-success-icon {
+    margin: 0;
+}
+
+
+/* ================================================================
+   SUCCESS TITLE
+   ================================================================ */
+
+.email-title {
+    margin: 0 0 14px;
+
+    font-size: 28px;
+
+    line-height: 1.25;
+
+    font-weight: 700;
+
+    letter-spacing: -0.3px;
+
+    color: #003B32;
+}
+
+
+/* ================================================================
+   DESCRIPTION
+   ================================================================ */
+
+.email-description {
+    margin: 0 0 22px;
+
+    font-size: 16px;
+
+    line-height: 1.6;
+
+    color: #3E514B;
+}
+
+
+/* ================================================================
+   CONTINUE APPLICATION BUTTON
+   ================================================================ */
+
+.email-continue-button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    min-width: 220px;
+
+    padding: 14px 24px;
+
+    border-radius: 7px;
+
+    /*
+     * Dark Hero-style green gives stronger contrast
+     * while bright green remains the brand accent.
+     */
+    background:
+        linear-gradient(
+            135deg,
+            #006B50 0%,
+            #00523F 100%
+        );
+
+    color: #FFFFFF;
+
+    font-size: 15px;
+
+    font-weight: 700;
+
+    line-height: 1.2;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 6px 16px rgba(0, 91, 69, 0.24);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        background 0.15s ease;
+}
+
+
+.email-continue-button:hover {
+    color: #FFFFFF;
+
+    text-decoration: none;
+
+    background:
+        linear-gradient(
+            135deg,
+            #005B45 0%,
+            #004536 100%
+        );
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 9px 20px rgba(0, 91, 69, 0.30);
+}
+
+
+.email-continue-button:active {
+    transform: translateY(0);
+
+    box-shadow:
+        0 4px 10px rgba(0, 91, 69, 0.20);
+}
+
+
+/* ================================================================
+   BUTTON ARROW
+   ================================================================ */
+
+.email-button-arrow {
+    font-size: 19px;
+
+    line-height: 1;
+
+    transition:
+        transform 0.15s ease;
+}
+
+
+.email-continue-button:hover .email-button-arrow {
+    transform: translateX(3px);
+}
+
+
+/* ================================================================
+   DIVIDER
+   ================================================================ */
+
+.email-divider {
+    height: 1px;
+
+    margin: 30px 0 24px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #DCEBE4 20%,
+            #DCEBE4 80%,
+            transparent
+        );
+}
+
+
+/* ================================================================
+   CONTACT MESSAGE
+   ================================================================ */
+
+.email-contact-message {
+    margin: 0;
+
+    font-size: 15px;
+
+    line-height: 1.7;
+
+    color: #465A54;
+}
+
+
+.email-contact-message strong {
+    margin-left: 4px;
+
+    color: #005B45;
+
+    font-weight: 700;
+}
+
+
+/* ================================================================
+   SMALL BRAND FOOTER
+   ================================================================ */
+
+.email-brand-footer {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    margin-top: 26px;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    letter-spacing: 0.3px;
+
+    color: #71827D;
+}
+
+
+.email-brand-footer-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #00D639;
+}
+
+
+/* ================================================================
+   PROCESSING STATE
+   ================================================================ */
+
+.email-processing-icon {
+    min-height: 50px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 16px;
+}
+
+
+.email-processing-title {
+    margin: 0 0 8px;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    color: #003B32;
+}
+
+
+.email-processing-text {
+    margin: 0;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    color: #71827D;
+}
+
+
+/* ================================================================
+   ERROR STATE
+   ================================================================ */
+
+.email-error-card {
+    border-color: #E6D9D9;
+}
+
+
+.email-error-circle {
+    width: 64px;
+    height: 64px;
+
+    margin: 0 auto 20px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #FFF1F1;
+}
+
+
+.email-error-icon {
+    margin: 0;
+}
+
+
+/* ================================================================
+   RESPONSIVE - MOBILE
+   ================================================================ */
+
+@media (max-width: 600px) {
+
+    .email-page {
+        min-height: 100vh;
+
+        padding: 20px 14px;
+    }
+
+
+    .email-message-card {
+        max-width: 100%;
+
+        padding: 34px 22px 28px;
+
+        border-radius: 15px;
+    }
+
+
+    .email-logo-wrap {
+        width: 185px;
+        height: 64px;
+
+        margin-bottom: 22px;
+    }
+
+
+    .email-logo {
+        width: 160px;
+        max-width: 160px;
+
+        max-height: 46px;
+    }
+
+
+    .email-success-circle {
+        width: 60px;
+        height: 60px;
+
+        margin-bottom: 18px;
+    }
+
+
+    .email-title {
+        font-size: 23px;
+
+        line-height: 1.3;
+    }
+
+
+    .email-description {
+        font-size: 15px;
+    }
+
+
+    .email-continue-button {
+        width: 100%;
+
+        min-width: 0;
+
+        padding: 14px 20px;
+    }
+
+
+    .email-contact-message {
+        font-size: 14px;
+    }
+
+
+    .email-brand-footer {
+        margin-top: 22px;
+    }
+
+}

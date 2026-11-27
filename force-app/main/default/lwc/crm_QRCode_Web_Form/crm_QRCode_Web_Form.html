@@ -1,0 +1,56 @@
+<template>
+    <lightning-layout multiple-rows>
+        <lightning-layout-item size="12" padding = "around-small">
+            <div class="slds-float_right">
+                <img src={HeroFinCorpImange} style="width: 150px; height: 150px; " />
+            </div>
+        </lightning-layout-item>
+        <lightning-layout-item size="12"  padding = "around-small">
+            <lightning-card >
+                <p class="slds-align_absolute-center"><b>Customer Walk-In Form</b></p>
+                <div class="slds-p-around_medium">
+                    <lightning-layout>
+                        <lightning-layout-item size = {size} padding = "around-small">
+                            <lightning-input type = "text" name="visitorName" label = {label.CRM_Visitor_Name_Label} value = {visitorName}
+                                maxlength = "255" required = "true" onchange = {handleInputChange}>
+                            </lightning-input>
+                        </lightning-layout-item>
+                        <lightning-layout-item size = {size} padding = "around-small">
+                            <lightning-input type = "email" name="emailAddress" label = {label.CRM_Email_Address_Label} value = {emailAddress}
+                                onchange = {handleInputChange}>
+                            </lightning-input>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <lightning-layout>
+                        <lightning-layout-item size = {size} padding = "around-small">
+                            <lightning-input type = "tel" name="mobileNumber" label = {label.CRM_Mobile_Number_Label} value = {mobileNumber}
+                                maxlength = "10" required = "true" onchange = {handleInputChange} >
+                            </lightning-input>
+                        </lightning-layout-item>
+                        <lightning-layout-item size = {size} padding = "around-small">
+                            <lightning-input type = "text" name="applicationId" label = {label.CRM_Application_Id_Label} value = {applicationId}
+                                onchange = {handleInputChange}>
+                            </lightning-input>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <lightning-layout>
+                        <lightning-layout-item size = {size12} padding = "around-small">
+                            <lightning-input type = "text" name="subject" label = {label.CRM_Subject_Label} value = {subject}
+                                maxlength = "255" required = "true" onchange = {handleInputChange}>
+                            </lightning-input>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <lightning-layout>
+                        <lightning-layout-item size = {size12} padding = "around-small">
+                            <lightning-textarea name="describeConcern" label = {label.CRM_Describe_Concern_label} value = {describeConcern}
+                                maxlength = "1000" required = "true" onchange = {handleInputChange}>
+                            </lightning-textarea>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <lightning-button  class = "slds-align_absolute-center" variant = "brand" label = "Submit" onclick = {handleSubmit} disabled = {disableButton}>
+                    </lightning-button>
+                </div>
+            </lightning-card>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>

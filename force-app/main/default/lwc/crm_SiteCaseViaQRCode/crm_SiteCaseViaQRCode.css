@@ -1,0 +1,16 @@
+.aligncenter{
+	text-align: center;
+}
+.alignleft_right{
+margin-left: 5px;
+margin-right: 5px;	
+}
+.alignleft{
+margin-left: 5px;
+}
+.alignright{
+margin-right: 10px;
+}
+.alignwidth{
+width: 180px;
+}

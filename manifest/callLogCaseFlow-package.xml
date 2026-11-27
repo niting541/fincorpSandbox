@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- UPDATED: Call Log Case Flow - deploy package for parent + merged child + supporting components -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>CRM_CallLogCaseFlowController</members>
+        <members>CRM_CallLogCaseFlowControllerTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Case.CRM_Case_Primary__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>CRM_CallLog_Case_Flow</members>
+        <members>CRM_CallLog_Merged_Case_Flow</members>
+        <members>CRM_CallLog_Corporate_Case_Flow</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>crm_CallLogCaseContext</members>
+        <members>crm_Case_Flow_Component</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <version>66.0</version>
+</Package>

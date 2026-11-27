@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>56.0</apiVersion>
+        <isExposed>true</isExposed>
+    <masterLabel>crm_Custom_Navigation_Component</masterLabel>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__RecordAction</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="recordId" type="String" description='Pass record Id to Lwc'/>
+            <property name="isDebugging" type="Boolean" description='Pass True If Testing, else False'/>
+            <property name="caseRecord" type="@salesforce/schema/Case" description='Select Record List Variable'/>
+            <property
+                name="caseIdOutput"
+                type="String"
+                label="Upserted Case ID"
+                description="The ID of the inserted or updated Case record."
+                role="outputOnly"
+            />
+            <property
+                name="statusOutput"
+                type="String"
+                label="DML Status"
+                description="Status of the DML operation: 'Success' or 'Error'."
+                role="outputOnly"
+            />
+            <property
+                name="errorMessageOutput"
+                type="String"
+                label="Error Message"
+                description="Error message if the DML operation failed."
+                role="outputOnly"
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

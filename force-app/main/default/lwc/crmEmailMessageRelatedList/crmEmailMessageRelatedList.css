@@ -1,0 +1,16 @@
+.wrapper {
+    padding: 0;
+}
+
+/* Keeps table inside boundaries */
+.table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Fix Salesforce region overflow */
+:host {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+}

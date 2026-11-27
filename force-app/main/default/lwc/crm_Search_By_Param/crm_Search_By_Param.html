@@ -1,0 +1,28 @@
+<template>
+    <lightning-card title='Customer Details' icon-name="custom:custom11">
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+            <thead>
+                <tr class="slds-line-height_reset">
+                  <th class="" scope="col">
+                    <div class="slds-truncate" title="Customer Name"> Name</div>
+                  </th>
+                  <th class="" scope="col">
+                    <div class="slds-truncate" title="Phone">Phone</div>
+                  </th>
+                </tr>
+                  </thead>
+              <tbody>
+                <template for:each={records} for:item ='record'>
+                <tr class="" key = {record.Id}>
+                        <td data-label="Phone">
+                            <div class="slds-cell-wrap">{record.Name}</div>
+                        </td>
+                        <td data-label="Ownership Name">
+                           <div class="slds-cell-wrap">{record.Phone}</div>
+                        </td>
+                </tr>
+                </template>
+            </tbody>
+        </table>
+    </lightning-card>
+</template>

@@ -1,0 +1,31 @@
+.response-scroll {
+    max-height: 320px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth; /* improves keyboard/PageDown experience */
+    /* Firefox uses OS colors by default; this line ensures visible scrollbar contrast */
+    scrollbar-color: auto auto;
+}
+
+/* Ensure inner content doesn't force container growth or horizontal scroll */
+.response-scroll .response-rich-text {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Optional: clearer scrollbar in WebKit (Chrome/Edge/Safari) within Lightning */
+.response-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+.response-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.response-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.25);
+    border-radius: 4px;
+}
+.response-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.4);
+}

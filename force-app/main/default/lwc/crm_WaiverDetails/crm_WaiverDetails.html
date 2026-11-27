@@ -1,0 +1,60 @@
+<template>
+    <!-- Loading spinner -->
+    <template if:true={isLoading}>
+        <lightning-spinner alternative-text="Loading waiver details..." size="medium"></lightning-spinner>
+    </template>
+
+    <!-- Always render the container so error shows inside the header -->
+    <template if:false={isLoading}>
+        <div class="c-container">
+            <div class="section-header">
+                <lightning-icon icon-name="standard:task" size="small" class="slds-m-right_x-small header-icon"></lightning-icon>
+                Waive Off Details At Closure
+            </div>
+
+            <!-- Error inside the box -->
+            <template if:true={errorMessage}>
+                <div class="slds-box error-body">
+                    <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small" alternative-text="Error"></lightning-icon>
+                    {errorMessage}
+                </div>
+            </template>
+
+            <!-- Waiver details -->
+            <template if:true={waiverDetails}>
+                <div class="slds-box">
+                    <lightning-layout multiple-rows="true">
+                        <div class="slds-grid slds-wrap">
+                            <template for:each={waiverDetails} for:item="waiverInfo">
+                                <div class="slds-col slds-size_6-of-12" key={waiverInfo.fldLabel}>
+                                    <lightning-layout-item class="wrapped-content" padding="top-small" size="12"
+                                        small-device-size="6" medium-device-size="6">
+                                        <lightning-layout multiple-rows="true" class="margin-right-15px">
+                                            <lightning-layout-item class="slds-has-flexi-truncate slds-p-right_small" size="12"
+                                                small-device-size="6" medium-device-size="6">
+                                                {waiverInfo.fldLabel}
+                                            </lightning-layout-item>
+                                            <lightning-layout-item class="slds-has-flexi-truncate slds-p-left_small" size="12"
+                                                small-device-size="6" medium-device-size="6">
+                                                <div class="page-section page-right">
+                                                    <template if:true={waiverInfo.fldValue}>
+                                                        {waiverInfo.fldValue}
+                                                    </template>
+                                                    <template if:false={waiverInfo.fldValue}>
+                                                        0
+                                                    </template>
+                                                </div>
+                                            </lightning-layout-item>
+                                            <lightning-layout-item class="solid" size="12" small-device-size="12"
+                                                medium-device-size="12"></lightning-layout-item>
+                                        </lightning-layout>
+                                    </lightning-layout-item>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-layout>
+                </div>
+            </template>
+        </div>
+    </template>
+</template>

@@ -1,0 +1,39 @@
+.c-container {
+    border: 1px solid #d8dde6;
+    margin: 10px 0 20px 0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.section-header {
+    background-color: #e8e8e8;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: #3e3e3c;
+    padding: 8px 12px;
+    border-bottom: 1px solid #d8dde6;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+}
+.header-icon {
+    flex-shrink: 0;
+}
+.wrapped-content {
+    overflow-wrap: break-word;
+}
+.solid {
+    border-top: 1px solid rgb(230, 228, 228);
+    margin-top: 8px;
+    margin-bottom: 8px;
+    margin-right: 10px;
+}
+.margin-right-15px {
+    margin-right: 15px;
+}
+.error-body {
+    display: flex;
+    align-items: center;
+    color: #c23934;
+    font-size: 0.875rem;
+}

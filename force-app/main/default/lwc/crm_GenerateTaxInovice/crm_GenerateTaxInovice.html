@@ -1,0 +1,158 @@
+<template>
+	<lightning-card>
+		<div class="slds-page-header">
+			<div class="slds-page-header__row">
+				<div class="slds-page-header__col-title">
+					<div class="slds-media">
+						<div class="slds-media__body">
+							<div class="slds-page-header__name">
+								<div class="slds-page-header__name-title">
+									<h1>
+										<span class="slds-page-header__title slds-truncate" title="Generate a Document(Corporate)">{Generate_a_Document_Corporate}</span>
+									</h1>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<br/>
+		<lightning-layout multiple-rows="true" horizontal-align="Right">
+			<lightning-layout-item flexibility="auto" padding="around-small" size="12" large-device-size="12"
+				medium-device-size="12" small-device-size="12">
+				<div class="slds-align_absolute-center">
+					<lightning-radio-group name="documentGenerationOptions" onchange={handleDocumentSelection}
+						label="Select the option for Document Generation" options={options} value={value} type="button">
+					</lightning-radio-group>
+				</div>
+			</lightning-layout-item>
+			<lightning-layout-item flexibility="auto" padding="around-small" size="12" large-device-size="12"
+				medium-device-size="12" small-device-size="12">
+				<div class="slds-form" role="list">
+					<fieldset class="slds-form-element">
+						<legend class="slds-form-element__legend slds-form-element__label">
+							<div class="slds-text-heading_small">{Please_Select_Date_Range}<br />
+                  </div>
+						</legend>
+					</fieldset>
+					<div class="slds-grid slds-gutters slds-m-left_small">
+						<div class="slds-col">
+							<div class="slds-form-element">
+								<div class="slds-form-element__control slds-m-left_medium">
+									<lightning-input type="date" name="StartDate" label="Strat Date"
+										value={startDate.data} display-date-picker="true" format="dd/MM/yyyy"
+										onchange={dateUpdate}>
+									</lightning-input>
+									<div class="slds-text-color_error slds-text-body_small">
+										{showErrorStartDateDownload}
+									</div>
+									<template lwc:if={dateValidationErrorsStartDateDownload}>
+										<div class="slds-text-color_error slds-text-body_small">{Date_must}</div>
+									</template>
+								</div>
+							</div>
+						</div>
+
+						<div class="slds-col">
+							<div class="slds-form-element">
+								<div class="slds-form-element__control ">
+									<lightning-input type="date" name="EndDate" label="End Date" value={endDate.data}
+										display-date-picker="true" format="dd/MM/yyyy" onchange={dateUpdate}>
+									</lightning-input>
+									<div class="slds-text-color_error slds-text-body_small"> {showErrorEndDateDownload}
+									</div>
+									<template lwc:if={dateValidationErrorEndDateDownload}>
+										<div class="slds-text-color_error slds-text-body_small">{Date_must}</div>
+									</template>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				</br>
+				<template if:true={isLoaded}>
+					<div>
+						<lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+					</div>
+				</template>
+			</lightning-layout-item>
+			<br />
+			<template lwc:if={isSendToCustomer}>
+
+
+				<lightning-layout-item flexibility="auto" padding="around-small" size="12" large-device-size="12"
+					medium-device-size="12" small-device-size="12">
+					<div class="slds-form" role="list">
+						<fieldset class="slds-form-element">
+							<legend class="slds-form-element__legend slds-form-element__label">
+								<div class="slds-text-heading_small"> {Mode_Of_Delivery} <br />
+                  </div>
+							</legend>
+						</fieldset>
+						<div class="slds-grid slds-gutters">
+							<div class="slds-col slds-size_1-of-6">
+								<div class=" slds-form-element slds-form-element_horizontal">
+									<lightning-input type="checkbox" name="options" label=" Email" value="Email"
+										class='emailBox'></lightning-input>
+								</div>
+							</div>
+							<div class="slds-col slds-size_2-of-6">
+								<div class=" slds-form-element slds-form-element_horizontal">
+									<lightning-input type="text" disabled={} value={Email}></lightning-input>
+								</div>
+							</div>
+							<div class="slds-col slds-size_1-of-6">
+								<div class=" slds-form-element slds-form-element_horizontal">
+									<lightning-input type="checkbox" name="options" label="SMS" value="SMS"
+										class='phoneBox'></lightning-input>
+								</div>
+							</div>
+							<div class="slds-col slds-size_2-of-6">
+								<div class=" slds-form-element__control slds-form-element_horizontal ">
+									<lightning-input type="text" disabled={} value={Phone} class="sms">
+									</lightning-input>
+								</div>
+							</div>
+						</div>
+					</div>
+				</lightning-layout-item>
+			</template>
+			<div class="modal-footer slds-modal__footer slds-size_1-of-1 slds-align_absolute-center">
+				<div class="slds-grid ">
+					<div class="slds-col">
+						<template lwc:if={isSendToCustomer}>
+							<lightning-button disabled={buttonDisable} variant="brand" label="Generate Document"
+								onclick={handleDocumentCreation}>
+							</lightning-button>
+						</template>
+						<template lwc:if={isPreview}>
+							<lightning-button disabled={buttonDisable} variant="brand" label="Preview and Download"
+								onclick={preview}></lightning-button>
+						</template>
+					</div>
+					<div class="slds-col">
+						<div class="slds-float_right slds-m-left_x-small">
+							<lightning-button variant="neutral" label="Cancel" onclick={closeModal}></lightning-button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</lightning-layout>
+	</lightning-card>
+	<template lwc:if={previewModal}>
+		<section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-01"
+			class="slds-modal slds-fade-in-open slds-modal_medium">
+			<div class="slds-modal__container" style="width: 100%;">
+				<div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+					<iframe  onload={spinner} src={url} width="100%" height="500px;" referrerpolicy="no-referrer" id="theIframe"
+						scrolling="no"></iframe>
+				</div>
+				<div class="slds-modal__footer">
+					<lightning-button variant="neutral" label="Cancel" onclick={hidePreviewModal}></lightning-button>
+				</div>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+	</template>
+</template>

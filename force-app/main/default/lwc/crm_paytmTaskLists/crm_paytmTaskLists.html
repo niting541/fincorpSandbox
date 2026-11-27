@@ -1,0 +1,311 @@
+<template>
+    <div class="task-container">
+
+        <!-- Header -->
+        <div class="header-bar">
+            <span class="header-title">
+                <lightning-icon icon-name="standard:task" size="small" class="header-icon"></lightning-icon>
+                &nbsp; Departmental Tasks
+            </span>
+            <lightning-button
+                label="Refresh"
+                icon-name="utility:refresh"
+                onclick={handleRefresh}
+                class="refresh-btn"
+            ></lightning-button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-field">
+                <lightning-input
+                    type="text"
+                    label="Loan Account No."
+                    placeholder="Search by Loan Account No..."
+                    value={filterLoanAccountNo}
+                    onchange={handleFilterLoanAccountNo}
+                    class="filter-input"
+                ></lightning-input>
+            </div>
+            <div class="filter-field">
+                <lightning-input
+                    type="text"
+                    label="Application ID"
+                    placeholder="Search by Application ID..."
+                    value={filterApplicationId}
+                    onchange={handleFilterApplicationId}
+                    class="filter-input"
+                ></lightning-input>
+            </div>
+            <div class="filter-actions">
+                <lightning-button
+                    label="Clear Filters"
+                    icon-name="utility:clear"
+                    onclick={handleClearFilters}
+                    class="clear-btn"
+                ></lightning-button>
+            </div>
+        </div>
+
+        <!-- Record Count -->
+        <template if:true={hasTasks}>
+            <div class="record-count">
+                Showing <strong>{startRecord}–{endRecord}</strong> of <strong>{totalRecords}</strong> records
+            </div>
+        </template>
+
+        <!-- Spinner -->
+        <template if:true={isLoading}>
+            <div class="spinner-wrap">
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Error -->
+        <template if:true={hasError}>
+            <div class="error-box">
+                <lightning-icon icon-name="utility:error" size="small" variant="error"></lightning-icon>
+                &nbsp; {errorMessage}
+            </div>
+        </template>
+
+        <!-- Empty -->
+        <template if:true={isEmpty}>
+            <div class="empty-box">
+                <lightning-icon icon-name="utility:list" size="medium"></lightning-icon>
+                <p>No Task Found</p>
+            </div>
+        </template>
+
+        <!-- Task Table -->
+        <template if:true={hasTasks}>
+            <div class="table-wrapper">
+                <table class="task-table">
+                    <thead>
+                        <tr>
+                            <th class="col-name">Task Name</th>
+                            <th class="col-lan">Loan Account No.</th>
+                            <th class="col-app">Application ID</th>
+                            <th class="col-account">Account Name</th>
+                            <th class="col-subquery">Sub Query Description</th>
+                            <th class="col-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={tasks} for:item="task">
+                            <tr key={task.Id} class="task-row">
+                                <td class="col-name">
+                                    <span class="task-name-link" data-id={task.Id} onclick={handleRowClick}>
+                                        {task.Name}
+                                    </span>
+                                </td>
+                                <td class="col-lan">
+                                    <span class="pill pill-blue">{task.loanAccountNo}</span>
+                                </td>
+                                <td class="col-app">
+                                    <span class="pill pill-teal">{task.applicationId}</span>
+                                </td>
+                                <td class="col-account">
+                                    <span class="account-name">{task.accountName}</span>
+                                </td>
+                                <td class="col-subquery">
+                                    <span class="subquery-text">{task.subQueryDescription}</span>
+                                </td>
+                                <td class="col-action">
+                                    <lightning-button-icon
+                                        icon-name="utility:edit"
+                                        variant="border-filled"
+                                        alternative-text="Edit"
+                                        title="Edit Task"
+                                        size="small"
+                                        data-id={task.Id}
+                                        onclick={handleEditClick}
+                                        class="edit-btn"
+                                    ></lightning-button-icon>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <template if:true={showPagination}>
+                <div class="pagination-bar">
+                    <lightning-button-icon
+                        icon-name="utility:chevronleft"
+                        variant="border-filled"
+                        alternative-text="Previous"
+                        title="Previous Page"
+                        size="small"
+                        disabled={isPrevDisabled}
+                        onclick={handlePrevPage}
+                    ></lightning-button-icon>
+
+                    <span class="page-info">{pageInfo}</span>
+
+                    <lightning-button-icon
+                        icon-name="utility:chevronright"
+                        variant="border-filled"
+                        alternative-text="Next"
+                        title="Next Page"
+                        size="small"
+                        disabled={isNextDisabled}
+                        onclick={handleNextPage}
+                    ></lightning-button-icon>
+                </div>
+            </template>
+        </template>
+
+        <!-- Modal -->
+        <template if:true={showModal}>
+            <div class="modal-backdrop" onclick={handleBackdropClick}>
+                <div class="modal-box" onclick={stopPropagation}>
+
+                    <div class="modal-header">
+                        <span class="modal-title">
+                            <lightning-icon icon-name="utility:edit" size="x-small"></lightning-icon>
+                            &nbsp; Edit Task — {selectedTask.Name}
+                        </span>
+                        <button class="modal-close" onclick={handleCloseModal} title="Close">✕</button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <!-- Read Only Info Grid -->
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Loan Account No.</span>
+                                <span class="info-value">{selectedTask.loanAccountNo}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Application ID</span>
+                                <span class="info-value">{selectedTask.applicationId}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Customer Issue</span>
+                                <span class="info-value">{selectedTask.CRM_Customer_Issue__c}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Customer Expectations</span>
+                                <span class="info-value">{selectedTask.CRM_Customer_Expectations__c}</span>
+                            </div>
+                            <template if:true={hasExistingDescription}>
+                                <div class="info-item info-item-full">
+                                    <span class="info-label">Previous Description</span>
+                                    <span class="info-value">{selectedTask.CRM_Description__c}</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Remarks input (overrides CRM_Description__c, required) -->
+                        <lightning-textarea
+                            label="Remarks"
+                            value={editDescription}
+                            onchange={handleDescriptionChange}
+                            max-length="2000"
+                            class="edit-field"
+                            placeholder="Type Remarks Here ..."
+                            required
+                            message-when-value-missing="Remarks cannot be blank."
+                            data-id="remarksField"
+                        ></lightning-textarea>
+
+                        <div class="divider"></div>
+
+                        <!-- Attached Files Preview -->
+                        <div class="attached-section">
+                            <p class="attached-label">
+                                <lightning-icon icon-name="utility:file" size="x-small"></lightning-icon>
+                                &nbsp; Attached Files
+                                <template if:true={isLoadingFiles}>
+                                    <lightning-spinner alternative-text="Loading..." size="x-small" class="files-spinner"></lightning-spinner>
+                                </template>
+                            </p>
+
+                            <template if:true={hasAttachedFiles}>
+                                <ul class="attached-files-list">
+                                    <template for:each={attachedFiles} for:item="af">
+                                        <li key={af.documentId} class="attached-file-item">
+                                            <lightning-icon icon-name={af.iconName} size="x-small" class="file-icon"></lightning-icon>
+                                            <span class="file-name">{af.title}</span>
+                                            <span class="file-ext-badge">{af.extension}</span>
+                                            <span class="file-size">{af.sizeLabel}</span>
+                                            
+                                                href={af.downloadUrl}
+                                                target="_blank"
+                                                class="file-download-btn"
+                                                title="Download"
+                                            >
+                                                <lightning-icon icon-name="utility:download" size="x-small"></lightning-icon>
+                                            </a>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+
+                            <template if:false={hasAttachedFiles}>
+                                <template if:false={isLoadingFiles}>
+                                    <p class="no-files-text">No files attached yet.</p>
+                                </template>
+                            </template>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Upload Section (as it is) -->
+                        <div class="upload-section">
+                            <p class="upload-label">
+                                <lightning-icon icon-name="utility:attach" size="x-small"></lightning-icon>
+                                &nbsp; Document Upload (Attached on Save)
+                            </p>
+                            <div
+                                class={dropZoneClass}
+                                ondragover={handleDragOver}
+                                ondragleave={handleDragLeave}
+                                ondrop={handleDrop}
+                                onclick={handleDropZoneClick}
+                            >
+                                <lightning-icon icon-name="utility:upload" size="medium" class="drop-icon"></lightning-icon>
+                                <p class="drop-text">Click or Drag &amp; Drop files here</p>
+                                <p class="drop-subtext">PDF, DOC, DOCX, XLS, XLSX, PNG, JPG, TXT</p>
+                                <input
+                                    type="file"
+                                    class="hidden-input"
+                                    multiple
+                                    data-id="fileInput"
+                                    onchange={handleFileInputChange}
+                                />
+                            </div>
+                            <template if:true={hasStagedFiles}>
+                                <ul class="staged-files-list">
+                                    <template for:each={stagedFiles} for:item="sf">
+                                        <li key={sf.name} class="staged-file-item">
+                                            <lightning-icon icon-name="utility:file" size="x-small" class="file-icon"></lightning-icon>
+                                            <span class="file-name">{sf.name}</span>
+                                            <span class="file-size">{sf.sizeLabel}</span>
+                                            <button class="remove-file" data-name={sf.name} onclick={handleRemoveFile} title="Remove">✕</button>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <lightning-button label="Cancel" onclick={handleCloseModal} class="btn-cancel"></lightning-button>
+                        <lightning-button label="Save" variant="brand" onclick={handleSave} disabled={isSaving} class="btn-save"></lightning-button>
+                        <template if:true={isSaving}>
+                            <lightning-spinner alternative-text="Saving..." size="small"></lightning-spinner>
+                        </template>
+                    </div>
+
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

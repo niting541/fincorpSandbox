@@ -1,0 +1,137 @@
+:host {
+    display: block;
+    min-height: 100vh;
+    background: #00402f;
+}
+
+.uvd-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+    box-sizing: border-box;
+}
+
+.uvd-logo {
+    height: 40px;
+    margin-bottom: 16px;
+}
+
+.uvd-card {
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.uvd-title {
+    margin: 0 0 20px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #181818;
+}
+
+.uvd-field {
+    margin-bottom: 22px;
+}
+
+.uvd-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: #5c5c5c;
+}
+
+.uvd-input {
+    width: 100%;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #181818;
+    background: #ffffff;
+    border: 1px solid #8c8c8c;
+    border-radius: 4px;
+}
+
+.uvd-input::placeholder {
+    color: #747474;
+}
+
+.uvd-input:focus {
+    outline: none;
+    border-color: #174036;
+    box-shadow: 0 0 0 1px #174036;
+}
+
+/* RC copy upload tiles */
+.uvd-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    margin-bottom: 16px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    background: #f7f7f7;
+    cursor: pointer;
+}
+
+.uvd-tile-title {
+    font-size: 14px;
+    color: #181818;
+}
+
+.uvd-upload-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-left: 12px;
+    background: #174036;
+    border-radius: 50%;
+}
+
+/* The real file input stays in the page but invisible; the tile is its label. */
+.uvd-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.uvd-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.uvd-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #174036;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.uvd-submit:disabled {
+    background: #d1d9d7;
+    cursor: not-allowed;
+}

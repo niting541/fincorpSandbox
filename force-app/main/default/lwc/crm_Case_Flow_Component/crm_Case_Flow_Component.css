@@ -1,0 +1,25 @@
+.color-red {
+    --lwc-colorTextIconDefault: red;
+}
+
+.color-white {
+    --lwc-colorTextIconDefault: white;
+}
+
+.popover-fullWidth {
+    position: relative;
+    border-radius: var(--lwc-borderRadiusMedium, 0.25rem);
+    width: 50%;
+    min-height: 2rem;
+    z-index: 1000;
+    background-color: var(--slds-g-color-neutral-base-100, var(--lwc-colorBackgroundAlt, rgb(255, 255, 255)));
+    display: inline-block;
+    box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.16);
+    border: var(--lwc-borderWidthThin, 1px) solid var(--slds-g-color-border-base-1, var(--lwc-colorBorder, rgb(229, 229, 229)));
+}
+
+.popover-custom {
+    position: absolute;
+    margin-bottom: 10px;
+    bottom: 0;
+}

@@ -1,0 +1,210 @@
+<template>
+
+    <div class="uvd-page">
+
+        <div class="uvd-card">
+
+            <!-- Hero FinCorp Logo -->
+            <div class="logo-container">
+                <img
+                    src={logoUrl}
+                    alt="Hero FinCorp"
+                    class="logo"
+                />
+            </div>
+
+            <!-- Loading -->
+            <template if:true={isLoading}>
+
+                <lightning-spinner
+                    alternative-text="Validating link"
+                    size="medium">
+                </lightning-spinner>
+
+            </template>
+
+            <template if:false={isLoading}>
+
+                <!-- Already Submitted -->
+                <template if:true={alreadySubmitted}>
+
+                    <div class="success-message">
+
+                        <lightning-icon
+                            icon-name="utility:success"
+                            variant="success"
+                            size="large">
+                        </lightning-icon>
+
+                        <h2>Details already submitted</h2>
+
+                        <p>
+                            Your vehicle details have already been submitted.
+                        </p>
+
+                    </div>
+
+                </template>
+
+                <!-- Successful Submission -->
+                <template if:true={successMessage}>
+
+                    <div class="success-message">
+
+                        <lightning-icon
+                            icon-name="utility:success"
+                            variant="success"
+                            size="large">
+                        </lightning-icon>
+
+                        <h2>{successMessage}</h2>
+
+                    </div>
+
+                </template>
+
+                <!-- Expired Link -->
+                <template if:true={expired}>
+
+                    <div class="error-message">
+                        This link has expired. Kindly contact Customer Care.
+                    </div>
+
+                </template>
+
+                <!-- Other Errors -->
+                <template if:true={errorMessage}>
+
+                    <div class="error-message">
+                        {errorMessage}
+                    </div>
+
+                </template>
+
+                <!-- Digital NOC Form -->
+                <template if:true={canSubmit}>
+
+                    <h2 class="form-heading">
+                        Digital NOC Details
+                    </h2>
+
+                    <p class="description">
+                        Please enter your vehicle details and upload
+                        both sides of your RC copy.
+                    </p>
+
+                    <!-- Vehicle Registration Number -->
+                    <lightning-input
+                        type="text"
+                        label="Vehicle Registration Number"
+                        value={vehicleRegistrationNo}
+                        onchange={handleVehicleRegChange}
+                        maxlength="12"
+                        placeholder="Example: MH12AB1234"
+                        required>
+                    </lightning-input>
+
+                    <!-- Chassis Number -->
+                    <lightning-input
+                        type="text"
+                        label="Chassis Number"
+                        value={chassisNo}
+                        onchange={handleChassisNoChange}
+                        maxlength="17"
+                        placeholder="10 - 17 characters"
+                        required>
+                    </lightning-input>
+
+                    <!-- Engine Number -->
+                    <lightning-input
+                        type="text"
+                        label="Engine Number"
+                        value={engineNo}
+                        onchange={handleEngineNoChange}
+                        maxlength="20"
+                        placeholder="5 to 20 characters"
+                        required>
+                    </lightning-input>
+
+                    <!-- RC Front Upload -->
+                    <div class="upload-section">
+
+                        <label>
+                            RC Copy Front (Max Size Limit 4 MB)
+                        </label>
+
+                        <lightning-file-upload
+                            label="Upload RC Front"
+                            accept={acceptedFormats}
+                            file-field-name="CRM_NOC_Guest_fileupload__c"
+                            file-field-value={frontUploadToken}
+                            onuploadfinished={handleFrontUploadFinished}>
+                        </lightning-file-upload>
+
+                        <template if:true={frontUploaded}>
+
+                            <p class="uploaded-text">
+                                Uploaded: {frontFileName}
+                            </p>
+
+                        </template>
+
+                    </div>
+
+                    <!-- RC Back Upload -->
+                    <div class="upload-section">
+
+                        <label>
+                            RC Copy Back (Max Size Limit 4 MB)
+                        </label>
+
+                        <lightning-file-upload
+                            label="Upload RC Back"
+                            accept={acceptedFormats}
+                            file-field-name="CRM_NOC_Guest_fileupload__c"
+                            file-field-value={backUploadToken}
+                            onuploadfinished={handleBackUploadFinished}>
+                        </lightning-file-upload>
+
+                        <template if:true={backUploaded}>
+
+                            <p class="uploaded-text">
+                                Uploaded: {backFileName}
+                            </p>
+
+                        </template>
+
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="button-container">
+
+                        <lightning-button
+                            label="Submit"
+                            icon-name="utility:upload"
+                            variant="brand"
+                            onclick={handleSubmit}
+                            disabled={isSubmitDisabled}>
+                        </lightning-button>
+
+                    </div>
+
+                    <!-- Submission Spinner -->
+                    <template if:true={isSubmitting}>
+
+                        <lightning-spinner
+                            alternative-text="Submitting details"
+                            size="medium">
+                        </lightning-spinner>
+
+                    </template>
+
+                </template>
+
+            </template>
+
+        </div>
+
+    </div>
+
+</template>

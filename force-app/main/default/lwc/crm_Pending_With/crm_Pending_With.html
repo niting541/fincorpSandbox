@@ -1,0 +1,85 @@
+<template>
+
+    <div class="pending-card">
+
+        <template if:true={isLoading}>
+
+            <div class="loading-container">
+
+                <lightning-spinner
+                    alternative-text="Loading Pending With"
+                    size="small">
+                </lightning-spinner>
+
+            </div>
+
+        </template>
+
+
+        <template if:false={isLoading}>
+
+            <div class="pending-header">
+
+                <lightning-icon
+                    icon-name="utility:clock"
+                    size="x-small"
+                    alternative-text="Pending">
+                </lightning-icon>
+
+                <span>
+                    Pending With
+                </span>
+
+            </div>
+
+
+            <template if:true={pendingWith}>
+
+                <div class="pending-value">
+                    {pendingWith}
+                </div>
+
+
+                <template if:true={pendingAt}>
+
+                    <div class="pending-at">
+
+                        <lightning-icon
+                            icon-name="utility:location"
+                            size="xx-small"
+                            alternative-text="Pending At">
+                        </lightning-icon>
+
+                        <span>
+                            {pendingAt}
+                        </span>
+
+                    </div>
+
+                </template>
+
+            </template>
+
+
+            <template if:false={pendingWith}>
+
+                <div class="no-pending">
+                    No pending activity
+                </div>
+
+            </template>
+
+
+            <template if:true={errorMessage}>
+
+                <div class="error-message">
+                    {errorMessage}
+                </div>
+
+            </template>
+
+        </template>
+
+    </div>
+
+</template>

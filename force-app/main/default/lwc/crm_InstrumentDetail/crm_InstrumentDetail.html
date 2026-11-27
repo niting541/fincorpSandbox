@@ -1,0 +1,19 @@
+<template>
+    <lightning-card  class="slds-form" >
+        <div class="spinner">
+            <template if:true={isLoading}>
+                 <lightning-spinner alternative-text="Loading" variant="brand" size="large">
+                 </lightning-spinner>
+            </template>
+        </div>
+    <lightning-record-form
+    record-id={customRecordId}
+    object-api-name={customObjectApiName}
+    layout-type="Full"
+    columns="2"
+    mode="readonly"
+    class="slds-form-element slds-form-element_horizontal"
+>
+</lightning-record-form>  
+</lightning-card>
+</template>

@@ -1,0 +1,44 @@
+<template>
+    <lightning-card title="Secure File Upload">
+        <div class="slds-p-around_medium custom-container">
+            <div class="aadhaar-warning slds-text-color_error slds-text-heading_small slds-m-bottom_x-small">
+                ⚠️ <strong>{aadharMsg}</strong>
+            </div>
+
+            <lightning-input
+                type="checkbox"
+                onchange={handleAadhaarCheckbox}
+                label="Confirm above"
+                class="aadhaar-checkbox">
+            </lightning-input>
+
+            <template if:false={doesNotHaveAadhaar}>
+                <lightning-input
+                    type="file"
+                    label={uploaderMsg}
+                    onchange={handleCustomFileChange}>
+                </lightning-input>
+            </template>
+
+            <template if:true={doesNotHaveAadhaar}>
+                <lightning-file-upload
+                    label="Upload File"
+                    name="fileUploader"
+                    accept={acceptedFormats}
+                    record-id={recordId}
+                    multiple>
+                </lightning-file-upload>
+            </template>
+
+            
+                <div class="slds-m-top_medium">
+                    <lightning-card title="Recent Files">
+                        <div class="slds-m-left_medium slds-m-bottom_small">
+                            <a href="javascript:void(0);" onclick={handleViewAll}>View All</a>
+                        </div>
+                    </lightning-card>
+                </div>
+            
+        </div>
+    </lightning-card>
+</template>

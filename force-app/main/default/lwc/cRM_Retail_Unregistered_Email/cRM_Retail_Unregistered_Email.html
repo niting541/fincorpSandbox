@@ -1,0 +1,239 @@
+<template>
+<div class="page-background">
+<div class="logo-wrapper">
+            <img class="logo" src={HeroFinCorpImange1}/>
+        </div>
+<div class="card">    
+         
+    <!--error msg-->
+    <template if:true={errorMessage}>
+        <div class="error-text">{errorMessage}</div>
+    </template>        
+
+    <!-- STEP 1 -->
+    <template if:true={showForm}>
+
+        <h2 class="title">Dear Customer,</h2>
+        <p class="subtitle">Greetings from Hero FinCorp</p>
+
+        <p class="description">
+            This email address is not associated with us.
+            Please proceed with registration.
+        </p>
+
+        <lightning-input 
+            type="checkbox"
+            label="I confirm that I want to register my email"
+            onchange={handleCheckbox}>
+        </lightning-input>
+
+        <lightning-button 
+            label="Proceed"
+            variant="brand"
+            onclick={handleProceed}
+            disabled={isDisabled}>
+        </lightning-button>
+    </template>
+    <!-- STEP 2 -->
+    <template if:true={showLoandetail}>
+        <h2 class="title">Enter Loan Details</h2>
+     
+
+        <lightning-input 
+            label="Loan Application ID"
+            type="text"
+            value={loanId}
+            placeholder="Enter App ID"
+            onchange={handleLoanId}
+            onkeypress={restrictToNumbers}>
+        </lightning-input>
+
+        <lightning-input 
+            type="email"
+            label="New Email Address"
+            value={email}
+            placeholder="Enter New Email"
+            onchange={handleEmail}>
+        </lightning-input>
+
+        <lightning-button 
+            label="Submit"
+            variant="brand"
+            onclick={handleSubmit}
+            disabled={isFormInvalid}>
+        </lightning-button>
+    </template>
+    <!-- STEP 3 -->
+    <template if:true={showConfirmation}>
+    <div class="confirmation-box">
+
+        <p>
+            Dear Customer, we have the following email address associated with your account:
+        </p>
+
+        <p class="highlight-email">{existingEmail}</p>
+
+        <p>
+            Do you wish to proceed for updating the new email address?
+        </p>
+
+        <div class="btn-group">
+            <lightning-button 
+                label="Yes"
+                variant="brand"
+                onclick={handleYes}>
+            </lightning-button>
+
+            <lightning-button 
+                label="No"
+                variant="neutral"
+                onclick={handleNo}>
+            </lightning-button>
+        </div>
+
+    </div>
+    </template>
+    <!-- STEP 4 (Thank You) -->
+    <template if:true={showThankYou}>
+        <h2 class="title">Thank You</h2>
+
+        <p class="description">
+            No changes were made to your email address.
+        </p>
+
+        <p class="emoji">🙏</p>
+    </template>
+    <!-- STEP 5 OTP Screen-->
+        <template if:true={showOtpScreen}>
+    <h2 class="title">Verify OTP</h2>
+
+    <p class="description">
+        Please enter the OTPs sent to your registered mobile number and  new email.
+    </p>        
+<!--success message-->
+<template if:true={smsSuccessMessage}>
+    <div class="success-text">{smsSuccessMessage}</div>
+</template>
+
+    <lightning-input 
+        label="SMS OTP"
+        placeholder="Enter SMS OTP"
+        maxlength="6"
+        onchange={handleSmsOtp}
+        disabled={smsVerified}>
+    </lightning-input>
+    <template if:true={showSmsTimerText}>
+        <p class="timer-text">
+            <b>{label.CRM_Try_again_in} {smsTimer}
+                    {label.CRM_seconds_LWC_Label}</b>
+        </p>
+    </template>
+    <div class="otp-header-row">
+        <span class="otp-label">SMS OTP Status</span>
+        <span class={smsStatusClass}>
+            {smsStatusIcon}
+        </span>
+    </div>
+    <div class="button-row">
+        <template if:false={smsVerified}>
+                <lightning-button
+                    variant="brand"
+                    class="verify-btn"
+                    disable-animation stretch
+                    label={label.CRM_Verify_OTP_Button}
+                    onclick={verifySmsOtp}
+                    disabled={isSmsVerifyDisabled}>
+                </lightning-button>
+        </template>
+                <template if:false={smsVerified}>
+                <lightning-button
+                    variant="brand"
+                    class="regen-btn"
+                    disable-animation stretch
+                    label={label.CRM_Regenerate_OTP}
+                    onclick={regenerateSmsOtp}
+                    disabled={isSmsRegenerateDisabled}>
+                </lightning-button>
+                </template>
+            </div>
+    <template if:true={emailSuccessMessage}>
+    <div class="success-text">{emailSuccessMessage}</div>
+</template>
+    <lightning-input 
+        label="Email OTP"
+        placeholder="Enter Email OTP"
+        maxlength="6"
+        onchange={handleEmailOtp}
+        disabled={emailVerified}>
+    </lightning-input>
+    <template if:true={showEmailTimerText}>
+        <p class="timer-text">
+            <b>{label.CRM_Try_again_in} {emailTimer}
+                    {label.CRM_seconds_LWC_Label}</b>
+        </p>
+    </template>
+    <div class="otp-header-row">
+        <span class="otp-label">Email OTP Status</span>
+        <span class={emailStatusClass}>
+            {emailStatusIcon}
+        </span>
+    </div>
+    <div class="button-row">
+        <template if:false={emailVerified}>
+                <lightning-button
+                    variant="brand"
+                    class="verify-btn"
+                    disable-animation stretch
+                    label={label.CRM_Verify_OTP_Button}
+                    onclick={verifyEmailOtp}
+                    disabled={isEmailVerifyDisabled}>
+                </lightning-button>
+        </template>
+            <template if:false={emailVerified}>
+                <lightning-button
+                    variant="brand"
+                    class="regen-btn"
+                    disable-animation stretch
+                    label={label.CRM_Regenerate_OTP}
+                    onclick={regenerateEmailOtp}
+                    disabled={isEmailRegenerateDisabled}>
+                </lightning-button>
+            </template>
+            </div>
+                <template if:true={showTimer}>
+                <p class="timer-text">
+                    <b>{label.CRM_Try_again_in} {timerValue}
+                    {label.CRM_seconds_LWC_Label}</b>
+                </p>
+            </template>
+    <template if:true={isSubmitVisible}>
+        <lightning-button 
+            label="Submit"
+            variant="brand"
+            onclick={handleOtpSubmit}>
+        </lightning-button>
+    </template>
+</template>
+<template if:true={showfinalThankYou}>
+<h2 class="title">Thank You</h2>
+<p class="emoji">🙏</p>
+
+<p class="description">
+Request submitted! Your email will be updated shortly. 
+</p>
+
+<p class="description">
+Please note: you can update your email again in 3 months. For help, contact Support.
+</p>
+
+</template>
+<template if:true={showSpinner}>
+<div class="spinner-container">
+    <lightning-spinner alternative-text="Processing" size="medium"></lightning-spinner>
+</div>
+</template>
+    
+
+</div>
+</div>
+</template>

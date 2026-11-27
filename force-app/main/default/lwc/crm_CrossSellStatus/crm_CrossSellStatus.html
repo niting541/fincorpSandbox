@@ -1,0 +1,47 @@
+<template>
+  <template if:true = {showUI}>
+    <div class = "slds-text-align_center slds-text-heading_medium slds-m-around_medium">CRM Pitching Status</div>
+    <div class = "slds-m-around_medium">
+      <template if:true = {crossSellStatusPicklist.data}>
+        <template if:true = {dataObject}>
+          <div class = "slds-grid slds-gutters">
+            <div class = "slds-col slds-size_1-of-2">
+              <span>{minLoanAmount} : {dataObject.CRM_Minimum_Loan_Amount__c}</span>
+            </div>
+            <div class = "slds-col slds-col slds-size_1-of-2">
+              <span>{eligibleAmount} : {dataObject.CRM_Eligible_Amount__c}</span>
+            </div>
+          </div>
+          <br />
+          <div class = "slds-grid slds-gutters">
+            <div class = "slds-col slds-col slds-size_1-of-2">
+              <span>{disbursalDate} : {dataObject.CRM_Disbursal_Date__c}</span>
+            </div>
+            <div class = "slds-col slds-col slds-size_1-of-2">
+              <span>{tenure} : {dataObject.CRM_Tenure__c}</span>
+            </div>
+          </div>
+          <br />
+          <div class = "slds-grid slds-gutters">
+            <div class = "slds-col slds-col slds-size_1-of-2">
+              <span>{lplCrossSellStatus} : {dataObject.CRM_Cross_Sell_LPL_Status__c}</span>
+            </div>
+            <div class = "slds-col slds-col slds-size_1-of-2">
+              <span>{lplContactedCustomer} : {dataObject.CRM_Is_Customer_Contacted__c}</span>
+            </div>
+          </div>
+        </template>
+        <br />
+        <template if:true = {isCustomerContacted}>
+          <lightning-combobox class = "status" name = {status} label = {status} value = {crossSellStatusvalue} options = {crossSellStatusPicklist.data.values} onchange = {handleChange} placeholder = "Choose Eligiblity.."></lightning-combobox>
+        </template>
+        <template if:true = {remarkBoolean}>
+          <lightning-input class = "remarks" label = {remarks} type = "text" value = {remarkInput}></lightning-input>
+        </template>
+        <div class = "slds-align_absolute-center slds-m-around_medium">
+          <lightning-button type = "submit" variant = "brand" label = "Save" disabled = {disableBtn} onclick = {handleSave}></lightning-button> &nbsp;&nbsp; <lightning-button variant = "brand" label = "Cancel" type = "cancel" onclick = {handleCancel}></lightning-button> &nbsp;&nbsp;
+        </div>
+      </template>
+    </div>
+  </template>
+</template>

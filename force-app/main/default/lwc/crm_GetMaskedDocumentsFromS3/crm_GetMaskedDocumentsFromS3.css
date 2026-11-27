@@ -1,0 +1,15 @@
+.slds-modal__container{
+	
+	min-width: 60rem !important;
+  
+}
+.custom-center{
+	display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+.custom-styleimg{
+	border: 0;
+    width: 65%;
+    height: 65%;
+}

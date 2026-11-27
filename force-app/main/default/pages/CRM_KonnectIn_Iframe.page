@@ -1,0 +1,5 @@
+<apex:page standardController="Case" showHeader="false" sidebar="false">
+
+     <apex:iframe src="{!$Label.CRM_Konnect_Insight_Source_URL}kiTicketId={!case.KI_ReplyToken__c}&accessToken={!$Api.Session_Id}&Instance_Url={!$Label.CRM_URL}" scrolling="true" id="theIframe" height="1200px" width="1700px"/>
+
+</apex:page>

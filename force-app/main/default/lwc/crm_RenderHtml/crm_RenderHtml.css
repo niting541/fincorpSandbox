@@ -1,0 +1,38 @@
+.editor-box {
+    min-height: 200px;
+    max-height: 500px;
+    overflow-y: auto;
+    border: 1px solid #d8dde6;
+    border-radius: 6px;
+    background-color: #fefefe;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+
+    /* Ensure lists render properly */
+}
+
+.editor-box p {
+    margin: 0 0 10px 0;
+}
+
+.editor-box ul,
+.editor-box ol {
+    margin: 0 0 10px 20px; /* Add left padding so bullets show */
+    padding-left: 20px;     /* Force indentation */
+    list-style-position: outside; /* bullets outside the box */
+    list-style-type: disc;       /* bullet points */
+}
+
+.editor-box li {
+    margin-bottom: 5px;
+}
+
+.editor-box a {
+    color: #0070d2;
+    text-decoration: underline;
+}
+
+.editor-box strong {
+    font-weight: bold;
+}

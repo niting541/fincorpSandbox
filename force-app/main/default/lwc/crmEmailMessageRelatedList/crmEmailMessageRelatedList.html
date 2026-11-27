@@ -1,0 +1,48 @@
+<template>
+    <div class="wrapper">
+
+        <lightning-card title="Emails" icon-name="standard:email">
+            <div class="slds-card__body slds-card__body_inner">
+
+                <div class="table-wrapper">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                            <tr class="slds-text-title_caps">
+                                <th>Subject</th>
+                                <th>From Address</th>
+                                <th>To Address</th>
+                                <th>Message Date</th>
+                                <th>AI Email Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <template for:each={emails} for:item="em">
+                                <tr key={em.Id}>
+                                    <td>
+                                        <a href={emLink} data-id={em.Id} onclick={openEmailRecord}>
+                                            {em.Subject}
+                                        </a>
+                                    </td>
+                                    <td>{em.FromAddress}</td>
+                                    <td>{em.ToAddress}</td>
+                                    <td>{em.MessageDateFormatted}</td>
+                                    <td>{em.CRM_GEN_AI_Email_Status__c}</td>
+
+                                    
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="slds-m-top_small slds-text-align_center">
+                    <a href="javascript:void(0);" onclick={openFullRelatedList}>View All</a>
+                </div>
+
+            </div>
+        </lightning-card>
+
+    </div>
+</template>

@@ -1,0 +1,61 @@
+<template>
+    <div class="slds-p-around_small">
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+
+        <template if:true={errorMessage}>
+            <div class="slds-text-color_error slds-m-bottom_small">{errorMessage}</div>
+        </template>
+
+        <div class="slds-grid slds-wrap slds-gutters">
+            <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                <lightning-input
+                    type="text"
+                    label="Call Log Name"
+                    value={callLogName}
+                    disabled>
+                </lightning-input>
+            </div>
+
+            <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                <lightning-record-picker
+                    label="Customer / Account"
+                    placeholder="Search Account"
+                    object-api-name="Account"
+                    value={accountId}
+                    onchange={handleAccountChange}>
+                </lightning-record-picker>
+            </div>
+
+            <!-- UPDATED: Call Log Case Flow - same lookup UX as Account; filtered to selected Customer -->
+            <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                <template if:true={hasAccount}>
+                    <lightning-record-picker
+                        key={accountId}
+                        label="Opportunity (LAN)"
+                        placeholder="Search Opportunity"
+                        object-api-name="Opportunity"
+                        value={opportunityId}
+                        filter={opportunityFilter}
+                        display-info={opportunityDisplayInfo}
+                        matching-info={opportunityMatchingInfo}
+                        onchange={handleOpportunityChange}>
+                    </lightning-record-picker>
+                </template>
+                <template if:false={hasAccount}>
+                    <lightning-input
+                        type="text"
+                        label="Opportunity (LAN)"
+                        value={emptyLanMessage}
+                        disabled>
+                    </lightning-input>
+                </template>
+            </div>
+        </div>
+
+        <div class="slds-m-top_medium slds-text-align_right">
+            <lightning-button variant="brand" label="Next" onclick={handleNext} disabled={isLoading}></lightning-button>
+        </div>
+    </div>
+</template>

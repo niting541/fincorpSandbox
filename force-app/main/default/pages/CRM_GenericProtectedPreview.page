@@ -1,0 +1,19 @@
+<apex:page controller="CRM_ProtectedDocController" action="{!prepareDownload}" 
+           showHeader="false" sidebar="false" standardStylesheets="false">
+    <script>
+        window.onload = function() {
+            const base64 = "{!base64Data}";
+            const fileName = "{!fileName}";
+            
+            if (base64) {
+                // Send data back to the LWC opener
+                window.parent.postMessage({ 
+                    type: 'DOWNLOAD_READY',
+                    base64: base64,
+                    fileName: fileName
+                }, '*');
+            }
+        };
+    </script>
+    <div style="display:none;">Processing...</div>
+</apex:page>

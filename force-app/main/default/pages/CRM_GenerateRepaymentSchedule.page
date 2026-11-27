@@ -1,0 +1,246 @@
+<apex:page renderAs="PDF" applyBodyTag="false" controller="CRM_GenerateRePaymentScheduleCtrl" action="{!callAPI}">
+    <head>
+        <style type="text/css" media="print">
+           
+            table {
+                -fs-table-paginate: paginate;
+                border-collapse: separate;
+                border-spacing: 0;
+                table-layout: fixed;
+                border-top: 1px solid black;
+                border-left: 1px solid black;
+                font-family: Helvetica;
+                font-size: 11px;
+            }
+            th, td {
+                border-right: 1px solid black;
+                border-bottom: 1px solid black;
+                font-family: Helvetica;
+                font-size: 11px;
+            }
+            tr {
+                page-break-inside: avoid;
+            }
+
+            div.right {
+                position: absolute;
+                top: 70px;
+                right: 15px;
+            }
+            .stationName {
+                text-align: center;
+                margin-bottom: 30px;
+                margin-left: 70px;
+                font-family: Helvetica;
+                font-size: 11px;
+            }
+            .floatRight {
+                float: right;
+            }
+            .floatCenter {
+                float: Center;
+                width: 10%;
+            }
+            .divFontFamily {
+                font-family: Helvetica;
+                font-size: 11pt;
+            }
+
+            
+            @page {
+                
+                margin-bottom: 110px;
+
+                @bottom-left {
+                    content: element(footer);
+                    width: 100%;
+                }
+            }
+
+            div.footer {
+                position: running(footer);
+                font-family: Arial Unicode MS;
+                font-size: 8px;
+                line-height: 1.25;
+                text-align: left;
+            }
+
+            .footerRedLine {
+                width: 130px;
+                height: 1px;
+                background-color: red;
+                margin-bottom: 4px;
+            }
+
+            .footerCompany,
+            .footerLine {
+                margin-bottom: 1px;
+            }
+        </style>
+    </head>
+
+    <apex:outputPanel rendered="{!checkException}">
+        {!errorMsgVF}
+    </apex:outputPanel>
+
+    
+    <apex:outputPanel layout="block" styleClass="footer" rendered="{!!checkException}">
+        <div class="footerRedLine"></div>
+
+        <div class="footerCompany">
+            <apex:outputText value="{!$Label.CRM_Footer_Company_Name}"/>
+        </div>
+
+        <div class="footerLine">
+            <apex:outputText value="{!$Label.CRM_Footer_Address}"/>
+        </div>
+
+        <div class="footerLine">
+            <apex:outputText value="{!$Label.CRM_Footer_Toll_Free}"/>,&nbsp;
+            <apex:outputText value="{!$Label.CRM_Footer_Email}" escape="false"/>
+        </div>
+
+        <div class="footerLine">
+            <apex:outputText value="{!$Label.CRM_Footer_CIN}"/>
+        </div>
+
+        <div class="footerLine">
+            Grievance Escalation:
+            <apex:outputText value="{!$Label.CRM_Footer_Grievance}" escape="false"/>
+        </div>
+    </apex:outputPanel>
+
+    <apex:outputPanel rendered="{!!checkException}">
+        <span class="floatRight">
+            <apex:image id="HeroFinCorpLogoDocumentGen" value="{!$Resource.CRM_HeroFinCorpLogoDocumentGenSOA}" width="120" height="70" />
+        </span>
+        <span class="floatCenter">
+            <div class="stationName" align="center">
+                <b> HERO FINCORP LTD.</b> <br/>
+                <b> REPAYMENT SCHEDULE</b><br/>
+            </div>
+        </span>
+        <div class="right divFontFamily">
+            Date:{!$CurrentPage.parameters.dateStr}{!dateStr}
+        </div>
+        <br/><br/>
+
+         <apex:outputPanel rendered="{!!odProduct}">
+            <span class="divFontFamily">
+                To,<br/>
+                {!customerName}<br/>
+                {!address1}<br/>
+                {!address2}{!address3}<br/>
+                {!city}{!state}<br/>
+                {!zipCode}<br/>
+                <br/>
+                Contact No-{!mobileNumber}
+            </span>
+
+            <apex:variable value="{!RepaymentScheduleDetail}" var="temp">
+                <center><u> <span class="divFontFamily"> Repayment Schedule Loan Account No:  {!RepaymentScheduleDetail[0].agreementNo} </span> </u></center>
+                <br/>
+            </apex:variable>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th><center>Instl. Num.</center></th>
+                        <th><center>Due Date</center></th>
+                        <th><center>Opening Principal</center></th>
+                        <th><center>Inst. Amt.</center></th>
+                        <th><center>Principal</center></th>
+                        <th><center>Interest</center></th>
+                        <th><center>Closing Principal</center></th>
+                    </tr>
+                </thead>
+                <apex:variable value="{!0}" var="installments"/>
+                <apex:variable value="{!0.00}" var="installmentAmount"/>
+                <apex:variable value="{!0.00}" var="principal"/>
+                <apex:variable value="{!0.00}" var="roi"/>
+                <apex:repeat value="{!RepaymentScheduleDetail}" var="key">
+                    <apex:variable var="installments" value="{!installments + 1}" />
+                    <apex:variable var="installmentAmount" value="{!installmentAmount + key.installmentAmount}" />
+                    <apex:variable var="principal" value="{!principal + key.principal}" />
+                    <apex:variable var="roi" value="{!roi + key.interest}" />
+                    <tr>
+                        <td align="center"> {!installments} </td>
+                        <td align="center">{!key.dueDate}</td>
+                        <td align="center">{!key.openingPrincipal}</td>
+                        <td align="center">{!key.installmentAmount}</td>
+                        <td align="center">{!key.principal}</td>
+                        <td align="center">{!key.interest}</td>
+                        <td align="center">{!key.closingPrincipal}</td>
+                    </tr>
+                </apex:repeat>
+                <!-- Total row: normal row (not tfoot) so it appears only once, at the end -->
+                <tr>
+                    <td colspan="3">
+                        <b><center>Total</center></b>
+                    </td>
+                    <td><center>{!installmentAmount}</center></td>
+                    <td><center>{!principal}</center></td>
+                    <td><center>{!roi}</center></td>
+                    <td></td>
+                </tr>
+            </table>
+        </apex:outputPanel>
+
+          <apex:outputPanel rendered="{!odProduct}">
+            <span class="divFontFamily">
+                To,<br/>
+                {!customerName}<br/>
+                {!address1}<br/>
+                {!address2},{!address3}<br/>
+                {!city}<br/>{!state}<br/>
+                {!zipCode}<br/>
+                <br/>
+                Contact No-{!mobileNumber}
+            </span>
+
+            <apex:variable value="{!RepaymentScheduleODDetail}" var="temp">
+                <center><u> <span class="divFontFamily"> Repayment Schedule Loan Account No: {!lanNumber}  </span> </u></center>
+                <br/>
+            </apex:variable>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th><center>Inst.Number</center></th>
+                        <th><center>Due Date</center></th>
+                        <th><center>Opening Principal</center></th>
+                        <th><center>Inst. Amt.</center></th>
+                        <th><center>Principal</center></th>
+                        <th><center>Interest</center></th>
+                        <th><center>Closing Principal</center></th>
+                        <th><center>Limit Drop</center></th>
+                        <th><center>Avl Limit</center></th>
+                        <th><center>Dropline Limit</center></th>
+                    </tr>
+                </thead>
+                <apex:repeat value="{!RepaymentScheduleODDetail}" var="key">
+                    <tr>
+                        <td align="center"> {!key.installmenT_NO} </td>
+                        <td align="center">{!key.duE_DATE}</td>
+                        <td align="center">{!key.openingPrincipalCalc}</td>
+                        <td align="center">{!key.emI_AMOUNT}</td>
+                        <td align="center">{!key.principaL_RECOVERED}</td>
+                        <td align="center">{!key.interesT_AMOUNT}</td>
+                        <td align="center">{!key.ouT_STANDING_PRINCIPAL}</td>
+                        <td align="center">{!key.droP_AMOUNT}</td>
+                        <td align="center">{!key.availablE_AMOUNT}</td>
+                        <td align="center">{!key.drawinG_POWER}</td>
+                    </tr>
+                </apex:repeat>
+            </table>
+        </apex:outputPanel>
+
+        <center>
+            <h6>
+                THIS IS A COMPUTER GENERATED STATEMENT AND DOES NOT REQUIRE A SIGNATURE<br/>
+                <br/>  <br/>
+                ***END OF REPORT***
+            </h6>
+        </center>
+    </apex:outputPanel>
+</apex:page>

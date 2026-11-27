@@ -1,0 +1,25 @@
+<template>
+    <lightning-card title="Re-KYC Emails" icon-name="standard:email">
+        <template if:true={emailMessages}>
+            <template if:true={emailMessages.length}>
+                <lightning-datatable
+                    key-field="Id"
+                    data={emailMessages}
+                    columns={columns}
+                    hide-checkbox-column
+                    show-row-number-column="false">
+                </lightning-datatable>
+            </template>
+
+            <template if:false={emailMessages.length}>
+                <p class="slds-p-around_small">No related emails found.</p>
+            </template>
+        </template>
+
+        <template if:true={error}>
+            <p class="slds-text-color_error slds-p-around_small">
+                Error loading emails: {error.body.message}
+            </p>
+        </template>
+    </lightning-card>
+</template>

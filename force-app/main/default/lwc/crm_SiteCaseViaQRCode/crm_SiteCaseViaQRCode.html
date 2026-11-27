@@ -1,0 +1,92 @@
+<template>
+	<div class="slds-box slds-theme_default">
+		<div class="spinner">
+			<template if:true={isLoading}>
+				<lightning-spinner alternative-text="Loading" variant="brand" size="large">
+				</lightning-spinner>
+			</template>
+		</div>
+
+		<lightning-card class="slds-align_absolute-center">
+			<div class="slds-text-heading_medium aligncenter">{createCase}</div>
+			<br>
+			<div class="slds-grid  slds-grid_vertical-align-center slds-gutters alignleft_right">
+				<div class="slds-col slds-size_5-of-10">
+					<lightning-input type="text" label="App Id" value={appId} name="appId" placeholder="type here..."
+						onchange={autoPopulate} required>{appId}</lightning-input>
+
+				</div>
+				<div class="slds-col slds-size_5-of-10">
+					<lightning-input type="text" label="Product" value={product} name="product"
+						placeholder="type here..." onchange={changeHandler}></lightning-input>
+
+				</div>
+			</div>
+
+			<br>
+			<div class="slds-grid  slds-grid_vertical-align-center slds-gutters_small alignleft">
+				<div class="slds-col slds-size_5-of-10 alignwidth">
+					<lightning-combobox label={controllerFieldLabel} name={controllerFieldLabel}
+						options={controllingPicklist} value={selectedControlling} onchange={fetchDependentValue}>
+					</lightning-combobox>
+				</div>
+
+				<div class="slds-col slds-size_5-of-10 alignwidth alignright">
+					<lightning-combobox label={dependentFieldLabel} name={dependentFieldLabel}
+						options={finalDependentVal} value={selectedDependent} disabled={dependentDisabled}
+						onchange={handleDependentPicklist}>
+					</lightning-combobox>
+				</div>
+			</div>
+			<br>
+			<div class="slds-grid  slds-grid_vertical-align-center slds-gutters alignleft">
+				<div class="slds-col slds-size_5-of-10">
+					<lightning-input type="text" label="Customer Name" value={customerName} name="customerName"
+						placeholder="type here..." onchange={changeHandler}></lightning-input>
+
+				</div>
+				<div class="slds-col slds-size_5-of-10 alignright">
+					<lightning-input type="text" label="Mobile Number" value={mobileNumber} name="mobileNumber" required
+						placeholder="type here..." onchange={changeHandler}></lightning-input>
+
+				</div>
+			</div>
+			<br>
+			<div class="slds-grid  slds-grid_vertical-align-center slds-gutters alignleft">
+				<div class="slds-col slds-size_5-of-10">
+					<lightning-input type="text" label="Email ID" value={emailId} name="emailId"
+						placeholder="type here..." onchange={changeHandler}></lightning-input>
+
+				</div>
+				<div class="slds-col slds-size_5-of-10 alignright">
+					<lightning-input type="text" label="Problem Description" value={problemDescription}
+						name="problemDescription" placeholder="type here..." required onchange={changeHandler}>
+					</lightning-input>
+
+				</div>
+			</div>
+			<br>
+
+			<div class="slds-grid  slds-grid_vertical-align-center">
+
+				<div class="slds-col slds-size_5-of-10">
+					<div class="slds-m-around_medium">
+						<lightning-input type="file" accept=".xlsx, .xls, .csv, .png, .doc, .docx, .pdf"
+							label="Attachment" onchange={openfileUpload}></lightning-input>
+					</div>
+					<template if:true={fileData}>
+						<p>{fileData.filename}</p>
+					</template>
+				</div>
+			</div>
+
+			<br>
+			<div class="slds-align_absolute-center alignleft">
+				<lightning-button type="submit" variant="brand" label="Save" class="slds-m-left_x-small"
+					onclick={handleSave}></lightning-button>
+
+			</div>
+
+		</lightning-card>
+	</div>
+</template>

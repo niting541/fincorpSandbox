@@ -1,0 +1,20 @@
+<template>
+    <lightning-card title="SMS History Report" icon-name="standard:report">
+        <div class="slds-p-horizontal_small">
+            <template if:true={hasReport}>
+                <iframe
+                    src={reportUrl}
+                    width="100%"
+                    height="600"
+                    frameborder="0"
+                    title="SMS History Report">
+                </iframe>
+            </template>
+            <template if:false={hasReport}>
+                <div class="slds-p-around_medium slds-text-color_weak">
+                    Report cannot be displayed. Missing report Id or record Id.
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,834 @@
+<apex:page renderAs="PDF" applyBodyTag="false" controller="CRM_GenerateForeClosureCtrl" action="{!callAPI}">
+    
+    <head>
+        <style type="text/css" media="print">
+           .stationName {
+            text-align: center;
+            font-weight: bold;
+            font-size: 12pt;
+            margin-bottom: 30px;
+            margin-left: 90px;
+            }
+            
+            tr {
+            height: 20px;
+            }
+            
+            td {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            }
+            
+            table,
+            th,
+            td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            }
+            
+            div.right {
+            position: absolute;
+            top: 70px;
+            right: 15px;
+            }
+            
+            .fontStyleCss {
+            font-family: Helvetica;
+            font-size: 11pt;
+            }
+            
+            .floatRightCss {
+            float: right;
+            }
+            
+            .floatCenterCss {
+            float: Center;
+            width: 20%;
+            }
+            
+            .addBullets {
+            list-style-position: outside;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11pt;
+            }
+            
+            .qrAlignCss {
+            margin-left: 50px;
+            margin-top: 6px;
+            }
+            
+            .timesContent {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11pt;
+            }
+            
+            .timesContent ul,
+            .timesContent li,
+            .timesContent table,
+            .timesContent td,
+            .timesContent p {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11pt;
+            }
+         
+            .pdfFooter {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 65px;
+            box-sizing: border-box;
+            font-family: Arial Unicode MS;
+            font-size: 8px;
+            line-height: 1.25;
+            text-align: left;
+            padding-top: 4px;
+            background: white;
+            }
+            
+            .footerDivider {
+            border: none;
+            border-top: 1.5px solid #FF0000;
+            margin-left: 0;
+            margin-right: auto;
+            margin-bottom: 3px;
+            width: 40%;
+            }
+            
+            .pdfFooter .footerCompany {
+            font-weight: normal;
+            margin-bottom: 2px;
+            }
+            
+            .pdfFooter .footerLine {
+            margin-bottom: 1px;
+            }
+            
+            .pdfFooter .footerGrievance {
+            margin-top: 1px;
+            white-space: nowrap;
+            }
+            
+            
+            @page {
+            margin-bottom: 80px;
+            }
+            
+            
+            .pdfPoint {
+            page-break-inside: avoid;
+            }
+            
+            .pdfKeepTogether {
+            page-break-inside: avoid;
+            }
+            
+            .pdfNewPage {
+            page-break-before: always;
+            }
+            
+            .pdfTable {
+            page-break-inside: avoid;
+            }
+            
+        </style>
+       </head>
+    <apex:outputPanel rendered="{!checkException}">
+        
+        <b>Error While calling API:</b>
+        
+        {!errorMsgVF}
+        
+    </apex:outputPanel>
+    <apex:outputPanel rendered="{!!checkException}">
+        
+        <div style="padding-bottom:20px;">
+            
+            <span class="floatRightCss">
+                
+                <apex:image id="HeroFinCorpLogoDocumentGen"
+                            value="{!$Resource.CRM_HeroFinCorpLogoDocumentGen}"
+                            width="120"
+                            height="65" />
+                
+            </span>
+            
+            <span class="floatCenterCss">
+                
+                <h6 class="stationName" align="center">
+                    
+                    HERO FINCORP LTD.<br/>
+                    
+                    FORECLOSURE/CLOSURE SIMULATION REPORT
+                    
+                </h6>
+                
+            </span>
+            
+            <div class="right fontStyleCss">
+                
+                Date:{!$CurrentPage.parameters.dateStr}{!dateStr}
+                
+            </div>
+            
+            <span class="fontStyleCss">
+                
+                To,<br/><br/>
+                
+                {!$CurrentPage.parameters.NameofConact}{!NameofConact}<br/>
+                
+                {!address1VF}{!address2}<br/>
+                
+                {!address3}{!address4}<br/>
+                
+                {!city},{!stateDesc}<br/>
+                
+                {!zipCode}<br/><br/>
+                
+                <b>
+                    Subject : Foreclosure Statement - Loan Account Number
+                    {!$CurrentPage.parameters.LoanAccountNumber}{!LoanAccountNumber}
+                </b>
+                
+                <br/><br/>
+                
+                Dear Sir/Madam,<br/>
+                
+                With reference to your request for the above, we enclose here with the following foreclosure value of the captioned Loan Account Number
+                
+            </span>
+            <span>
+                
+                <table class="outer pdfTable"
+                       border="1"
+                       cellpadding="6"
+                       width="70%"
+                       height="25%"
+                       align="left">
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="S.No"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Particulars"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Amount (in INR)"/>
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="1"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Principal Oustanding"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!poutstanding}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="2"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Pending EMI"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!installments}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="3"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Foreclosure Interest"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!sumintOnTermfcInterestIncome}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="4"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="{!foreclosureCharges}"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!prePayPenalty}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="5"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Late Payment Charges"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!currLPIoverDueCharges}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="6"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Cheque Bouncing Charges"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!decimalbccChargeDue}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="7"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Other Expense"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!advicesChargeDue}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value="8"/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Refunds"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!refund}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                    
+                    <tr>
+                        
+                        <td>
+                            <apex:outputText value=""/>
+                        </td>
+                        
+                        <td>
+                            <apex:outputText value="Net Receivables"/>
+                        </td>
+                        
+                        <td>
+                            
+                            <apex:outputText value="{0,number,#,##0.00}">
+                                
+                                <apex:param value="{!netReceivable}" />
+                                
+                            </apex:outputText>
+                            
+                        </td>
+                        
+                    </tr>
+                    
+                </table>
+                <div style="clear:both;"></div>
+                <!-- Small spacing after table -->
+                <br/>
+                
+            </span>
+            <p>
+                
+                <span class="fontStyleCss">
+                    
+                    <div class="timesContent">
+                        
+                        Kindly note that:<br/>
+                        
+                        
+                        <div class="pdfPoint">
+                            
+                            1. This quote is Valid till
+                            &nbsp;
+                            
+                            <apex:outputText value="{!FCClosureDate}" />
+                            
+                            , however excess interest (if any) charged will be refunded to your repayment account post loan closure.
+                            
+                        </div>
+                        
+                        <br/>
+                        <div class="pdfPoint">
+                            
+                            2.
+                            
+                            <u>
+                                
+                                <b>
+                                    
+                                    IMPORTANT - EMI/Cheques amounting to Rs
+                                    &nbsp;
+                                    
+                                    <apex:outputText value="{0,number,#,##0.00}">
+                                        
+                                        <apex:param value="{!emiUndPresentationVF}" />
+                                        
+                                    </apex:outputText>
+                                    
+                                    /- is/are under Presentation, Kindly obtain Fresh Foreclosure Statement and provide
+                                    the Bank Statement incase the same is been cleared, else this amount needs to be paid with Applicable Charges along with the above
+                                    mentioned Net Receivable.
+                                    
+                                </b>
+                                
+                            </u>
+                            
+                        </div>
+                        
+                        <br/>
+                        
+                        <div class="pdfPoint">
+                            
+                            3. If a loan is closed on or after the validity date, then this statement is null &amp; void
+                            and a request for new statement needs to be placed through the below channels.
+                            
+                        </div>
+                        
+                        <div class="pdfNewPage"></div>
+                        <div class="pdfKeepTogether">
+                            
+                            <div class="pdfPoint">
+                                
+                                <b>
+                                    
+                                    4. If you prepay the facility on or after 23rd of the month, it is advisable that you make a stop payment for your next
+                                    &amp; future month installment to your bank. However, incase the EMI is deducted post your request for submission of Foreclosure,
+                                    Please contact the customer service team for processing the refund.
+                                    
+                                </b>
+                                
+                            </div>
+                            
+                            
+                            <br/>
+                            
+                            
+                            <div class="pdfPoint">
+                                
+                                5. The NOC (If applicable) will be issued within 10 days of closure of your account
+                                
+                            </div>
+                            
+                            
+                            <br/>
+                            
+                        </div>
+                        
+                        <apex:outputPanel rendered="{!isNewFormat}">
+                            
+                            <div class="pdfPoint">
+                                
+                                6. You can make the payment through any of the following modes:
+                                
+                            </div>
+                            
+                            
+                            <ul class="addBullets">
+                                
+                                <li>
+                                    By scanning the designated QR code or click on link below
+                                </li>
+                                
+                            </ul>
+                            
+                            <div class="qrAlignCss">
+                                
+                                <apex:image id="CRM_Payment_QR"
+                                            value="{!$Resource.CRM_Payment_QR}"
+                                            width="130"
+                                            height="100" />
+                                
+                                <br/>
+                                
+                                <a href="https://payments.herofincorp.com/"
+                                   target="_blank">
+                                    
+                                    https://payments.herofincorp.com/
+                                    
+                                </a>
+                                
+                            </div>
+                            
+                            
+                            <ul class="addBullets">
+                                
+                                <li>
+                                    By NEFT/RTGS/IMPS to the following designated Bank Account:
+                                </li>
+                                
+                            </ul>
+                            
+                            <span>
+                                
+                                <table class="outer pdfTable"
+                                       border="1"
+                                       cellpadding="6"
+                                       width="85%"
+                                       height="35%"
+                                       align="center">
+                                    
+                                    <tr>
+                                        
+                                        <td>
+                                            <b>
+                                                <apex:outputText value="Beneficiary Name"/>
+                                            </b>
+                                        </td>
+                                        
+                                        <td>
+                                            <b>
+                                                <apex:outputText value="Type Of Account"/>
+                                            </b>
+                                        </td>
+                                        
+                                        <td>
+                                            <b>
+                                                <apex:outputText value="Bank Name"/>
+                                            </b>
+                                        </td>
+                                        
+                                        <td>
+                                            <b>
+                                                <apex:outputText value="Virtual Account No"/>
+                                            </b>
+                                        </td>
+                                        
+                                        <td>
+                                            <b>
+                                                <apex:outputText value="IFSC Code"/>
+                                            </b>
+                                        </td>
+                                        
+                                    </tr>
+                                    
+                                    
+                                    <tr>
+                                        
+                                        <td>
+                                            <apex:outputText value="Hero Fincorp Limited"/>
+                                        </td>
+                                        
+                                        <td>
+                                            <apex:outputText value="Current Account"/>
+                                        </td>
+                                        
+                                        <td>
+                                            <apex:outputText value="Axis Bank"/>
+                                        </td>
+                                        
+                                        <td>
+                                            <apex:outputText value="HFCL{!LMSAppID}"/>
+                                        </td>
+                                        
+                                        <td>
+                                            <apex:outputText value="UTIB0CCH274"/>
+                                        </td>
+                                        
+                                    </tr>
+                                    
+                                </table>
+                                
+                            </span>
+                            
+                            <ul class="addBullets">
+                                
+                                <li>
+                                    
+                                    Payment at nearest HFCL outlets –
+                                    
+                                    <a href="https://www.herofincorp.com/pay-at-store"
+                                       target="_blank">
+                                        
+                                        Click here
+                                        
+                                    </a>
+                                    
+                                </li>
+                                
+                            </ul>
+                            
+                            <ul class="addBullets">
+                                
+                                <li>
+                                    
+                                    Kindly note that Cheque/Demand Draft/Banker’s Cheque favoring will be
+                                    “Hero Fincorp Limited” and to be deposited at Axis Bank branch via Easy pay mode by providing
+                                    application ID/Loan account number
+                                    
+                                </li>
+                                
+                            </ul>
+                            <div class="pdfPoint">
+                                
+                                7. You can also use our below Digital channels to make the payment:
+                                
+                            </div>
+                            
+                            
+                            <div style="margin-left:25px;">
+                                
+                                <p>
+                                    
+                                    A. Download Hero Fincorp Service Mobile App:
+                                    
+                                </p>
+                                
+                                
+                                <div style="margin-left:20px;">
+                                      <a href="https://www.herofincorp.com/download/app" target="_blank">
+          								  https://www.herofincorp.com/download/app
+       								 </a>
+                                  </div>
+                                
+                                
+                                <p style="margin-top:10px;">
+                                    
+                                    B. WhatsApp Service Number – 92893-86204
+                                    
+                                </p>
+                                
+                                
+                                <div style="margin-left:20px;">
+                                    
+                                    WhatsApp Link:
+                                    
+                                    <a href="https://wa.me/919289386204?text=Hi"
+                                       target="_blank">
+                                        
+                                        https://wa.me/919289386204?text=Hi
+                                        
+                                    </a>
+                                    
+                                </div>
+                                
+                            </div>
+                            
+                            
+                            <br/>
+                            
+                            Post the payment of amount through any of the aforesaid modes, you are required
+                            to communicate to us at <b>customer.care@herofincorp.com</b> for each payment
+                            transaction.
+                            
+                            <br/><br/>
+                            
+                            
+                            <b>
+                                
+                                Please note that the payment made through any of the above modes shall be subject to realization.
+                                
+                            </b>
+                            
+                            <br/><br/>
+                            
+                        </apex:outputPanel>
+                        
+                        Incase of any further details/ clarification with regard to your above-mentioned Loan Account Number,
+                        please call us on 1800-102-4145 (Toll Free) between 8:00 AM - 8:00 PM, Monday to Saturday
+                        
+                        <br/>
+                        
+                        or email us on
+                        <u>customer.care@herofincorp.com</u>
+                        
+                        <br/><br/><br/>
+                        
+                        
+                        Regards,<br/><br/>
+                        
+                        Hero FinCorp Ltd.<br/><br/>
+                        
+                        <apex:outputPanel rendered="{!isNewFormat}">
+                            
+                            <div style="
+                                        text-align:center;
+                                        margin-top:30px;
+                                        font-size:12px;
+                                        font-weight:bold;
+                                        page-break-inside:avoid;">
+                                
+                                THIS IS A COMPUTER GENERATED STATEMENT AND DOES NOT REQUIRE A SIGNATURE
+                                
+                            </div>
+                            
+                        </apex:outputPanel>
+                        <apex:outputPanel rendered="{!!isNewFormat}">
+                            
+                            <div style="
+                                        text-align:center;
+                                        margin-top:750px;
+                                        font-size:12px;
+                                        font-weight:bold;
+                                        page-break-inside:avoid;">
+                                
+                                THIS IS A COMPUTER GENERATED STATEMENT AND DOES NOT REQUIRE A SIGNATURE
+                                
+                            </div>
+                            
+                        </apex:outputPanel>
+                        
+                        
+                    </div>
+                    
+                </span>
+                
+            </p>
+            
+        </div>
+        
+    </apex:outputPanel>
+    <div class="pdfFooter">
+        
+        <hr class="footerDivider"/>
+        
+        <div class="footerCompany">
+            
+            <apex:outputText value="{!$Label.CRM_Footer_Company_Name}" escape="false"/>
+            
+        </div>
+        
+        
+        <div class="footerLine">
+            
+            <apex:outputText value="{!$Label.CRM_Footer_Address}" escape="false"/>
+            
+        </div>
+        
+        
+        <div class="footerLine">
+            
+            <apex:outputText value="{!$Label.CRM_Footer_Toll_Free}" escape="false"/>,&nbsp;
+            <apex:outputText value="{!$Label.CRM_Footer_Email}"
+                             escape="false"/>
+            
+        </div>
+        
+        
+        <div class="footerLine">
+            
+            <apex:outputText value="{!$Label.CRM_Footer_CIN}" escape="false"/>
+            
+        </div>
+        
+        
+        <div class="footerLine">
+            
+            Grievance Escalation:
+            
+            <apex:outputText value="{!$Label.CRM_Footer_Grievance}"
+                             escape="false"/>
+            
+        </div>
+        
+    </div>
+    
+</apex:page>

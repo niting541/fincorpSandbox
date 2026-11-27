@@ -1,0 +1,68 @@
+            .stationName {
+            text-align: left;
+            font-weight: bold;
+            font-size: 9pt;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 0.8;
+            }
+            td {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 11px;
+                text-align: center;
+            }
+            table, th, td {
+                border: 1px solid black;
+                border-collapse: collapse;
+                font-size: 11px;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            div.right {
+            position: absolute;
+            right: 11px;
+            text-align: right;
+            font-family: Arial, Helvetica, sans-serif; 
+            font-size: 9pt;
+            }
+            .fontStyleCss{
+            font-family: Arial, Helvetica, sans-serif; 
+            font-size: 9pt;
+            }
+            .floatRightCss{
+                top:0;
+                left:0;
+                position: fixed;
+                float:left;
+            } 
+            .floatCenterCss {
+                font-family: Arial, Helvetica, sans-serif; 
+                font-size: 9pt;
+                line-height: 0.8;
+            } 
+            ul.addBullets {
+                list-style-position: outside;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 9pt;
+            }
+            footer {
+                text-align: left;
+                bottom:0;
+                left:0;
+                font-family: Helvetica;
+                position: fixed;
+                font-size: 11px;
+            }
+            center {
+                text-align: center;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 9pt;
+            }
+            hr {
+
+                height:2px;
+                border-width:0;
+                color: red;
+                background-color: red;
+                width:50%;
+                text-align:left;
+                margin-left:0;
+            }

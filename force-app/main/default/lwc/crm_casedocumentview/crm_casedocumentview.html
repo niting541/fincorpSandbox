@@ -1,0 +1,21 @@
+<template>
+    <!-- <p class="slds-text-heading_small">{activeSectionMessage}</p> -->
+
+    <!-- <lightning-button onclick={handleSetActiveSectionC} label="Open Section C"></lightning-button> -->
+
+    <lightning-accordion class="example-accordion"
+                         onsectiontoggle={handleToggleSection}
+                         active-section-name="A">
+        <lightning-accordion-section name="A" label="Case Documents">           
+            <c-crm_-get-masked-documents-from-s3 record-id={recordId} objtype ="case"> </c-crm_-get-masked-documents-from-s3>
+        </lightning-accordion-section>
+
+        <lightning-accordion-section name="B" label="Email Messages">
+            <c-crm_-get-masked-documents-from-s3 record-id={recordId} objtype ="email"> </c-crm_-get-masked-documents-from-s3>
+        </lightning-accordion-section>
+
+        <lightning-accordion-section name="C" label="Tasks">
+           <c-crm_-get-masked-documents-from-s3 record-id={recordId} objtype ="task"> </c-crm_-get-masked-documents-from-s3>
+        </lightning-accordion-section>
+    </lightning-accordion>
+</template>

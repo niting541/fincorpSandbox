@@ -1,0 +1,43 @@
+<template>
+    <div>
+        <lightning-card icon-name="standard:opportunity" alternative-text="Opportunity" title={cardTitle}>
+            <template if:true={opportunities}>
+                <template for:each={opportunities} for:item="opp">
+                    <div key={opp.Id} class="slds-m-bottom_medium slds-border_bottom slds-p-bottom_small">
+                        <div class="slds-m-left_medium" >
+                        <div class="slds-text-body_regular">
+                            <a href="#" onclick={navigateToOpportunity} data-record-id={opp.Id}>{opp.Name}</a>
+                        </div>  
+                    <div class="slds-list_horizontal">
+                        <div class="slds-item_label">{label.loanAmount}</div>
+                            <div class="slds-item_detail">
+                                <lightning-formatted-number
+                                value= {opp.Amount}
+                                format-style="currency"
+                                currency-code="INR"
+                            >
+                            </lightning-formatted-number>
+                            </div> 
+                        </div>
+                        <div class="slds-list_horizontal">
+                            <div class="slds-item_label">{label.loanStatus}</div>
+                            <div class="slds-item_detail">{opp.CRM_Loan_Status__c}</div>
+                        </div>
+                        <div class="slds-list_horizontal">
+                            <div class="slds-item_label">{label.loanDescription}</div>
+                            <div class="slds-item_detail">{opp.CRM_Product_Description__c}</div>
+                        </div>
+                        </div>
+                    </div>   
+                </template>
+            </template>
+            <template if:false={opportunities}>
+                <div class="slds-m-left_medium slds-p-top_small">
+                <div class="slds-text-body_regular">
+                    {label.loansNotFound}
+                </div>
+                </div>
+            </template>
+        </lightning-card>
+    </div>
+</template>

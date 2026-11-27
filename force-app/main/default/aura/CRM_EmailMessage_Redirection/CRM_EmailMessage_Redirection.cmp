@@ -1,0 +1,28 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction" access="global" >	
+
+    <aura:attribute name="emailRecord" type="Object"/>
+    <aura:attribute name="recordLoadError" type="String"/>
+
+    <force:recordData aura:id="recordLoader"
+        recordId="{!v.recordId}"
+        fields="CRM_First_DataArchiva_Record_Value__c"
+        targetFields="{!v.emailRecord}"
+        targetError="{!v.recordLoadError}"/>
+
+    <aura:html tag="style">
+     .slds-modal__container{
+
+	min-width: 80rem !important;
+
+} 
+  </aura:html>
+
+    <aura:if isTrue="{!not(empty(v.emailRecord))}">
+        <aura:if isTrue="{!not(empty(v.emailRecord.CRM_First_DataArchiva_Record_Value__c))}">
+            <c:crm_DataArchivaDocuments recordId="{!v.recordId}"/>
+            <aura:set attribute="else">
+                <c:crm_getMaskedDataEmailMsg recordId="{!v.recordId}"/>
+            </aura:set>
+        </aura:if>
+    </aura:if>
+</aura:component>
