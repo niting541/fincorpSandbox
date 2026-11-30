@@ -20,7 +20,8 @@
 * doc-generation and Agent Transferred tags still require Opportunity (and Account on the loan).
 * Case creation runs synchronously in after-update. The primary IVR Case is flagged with
 * {@code Case.CRM_Case_Primary__c = true} (Agent Transferred when present; otherwise the last multi-case type).
-* Call Log {@code Case__c} is stamped by record-triggered Flow {@code CRM_Case_Primary_Update_Call_Log}
+* Call Log {@code Case__c} is stamped from existing {@code CRM_CaseTrigger} via
+* {@code CRM_CaseTriggerExecution.applyCasePrimaryToCallLog} when {@code CRM_Case_Primary__c} is true
 * (not by same-object Call Log DML from this handler). CTI Account/Opportunity Related Object fields on the Call Log
 * are left as 360 CTI set them (not overwritten). When a Related Task Id exists and Related Object is not a protected
 * Account/001 or Opportunity/006 link, that Task {@code WhatId} is repointed to the primary Case (cross-object DML).
@@ -1664,7 +1665,7 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
 
     /**
 * Builds an IVR document/product/transfer Case from Opportunity (when present), Call Log, and matched template.
-* Sets {@code CRM_Case_Primary__c} when this Case is the Call Log primary (Flow stamps Call Log {@code Case__c}).
+* Sets {@code CRM_Case_Primary__c} when this Case is the Call Log primary (Case trigger stamps Call Log {@code Case__c}).
 * Called from {@link #createCasesFromCallLogs} for each missing template key.
 */
     private static Case buildCase(CaseBuildRequest request) {

@@ -132,6 +132,7 @@ public class CRM_CaseTriggerHandler implements ITriggerHandler {
        // CRM_CaseTriggerExecution.casependingafterinsert((List<Case>) newItems.values());//added by pavan LCPS-1113
         CRM_CaseTriggerExecution.setCustomerFlag((Map < Id, Case > ) newItems);
          CRM_CaseTriggerExecution.send_Email_Verification((List<Case>) newItems.values()); // added method parameter and change in method too
+         CRM_CaseTriggerExecution.applyCasePrimaryToCallLog((List<Case>) newItems.values(), null);
          /* Added by Akash for S3 File retrieve story*/
           //CRM_CaseTriggerExecution.triggerFCAPIForTaskCreation(newItems.keySet());
          if (!System.isBatch()) {
@@ -208,6 +209,10 @@ public class CRM_CaseTriggerHandler implements ITriggerHandler {
         //CRM_CaseTriggerExecution.sendSurvey((Map < Id, Case > ) newItems);
          CRM_CaseTriggerExecution.send_Email_Verification(trigger.new);
          CRM_CaseTriggerExecution.syncChildFileToParent(Trigger.new,  (Map<Id, Case>) oldItems);//Added by Akash for LCPS-941
+         CRM_CaseTriggerExecution.applyCasePrimaryToCallLog(
+             (List<Case>) newItems.values(),
+             (Map<Id, Case>) oldItems
+         );
         if (!System.isBatch() && !System.isFuture()) { 
             CRM_CaseTriggerExecution.triggerSOAForAPICases(newItems.keySet());
         }

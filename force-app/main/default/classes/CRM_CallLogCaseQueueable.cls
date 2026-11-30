@@ -1,7 +1,7 @@
 /**
  * Optional async Case creation for Call Logs (lock-retry). Production Call Log after-update creates Cases
- * synchronously via {@code CRM_CallLogTriggerHandler}; Call Log {@code Case__c} is stamped by Flow
- * {@code CRM_Case_Primary_Update_Call_Log} when {@code Case.CRM_Case_Primary__c} is true.
+ * synchronously via {@code CRM_CallLogTriggerHandler}; Call Log {@code Case__c} is stamped from
+ * {@code CRM_CaseTrigger} when {@code Case.CRM_Case_Primary__c} is true.
  */
 public without sharing class CRM_CallLogCaseQueueable implements Queueable {
     private class SimulatedLockException extends Exception {}
