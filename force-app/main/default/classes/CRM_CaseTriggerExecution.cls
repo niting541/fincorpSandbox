@@ -1216,50 +1216,6 @@ c.CRM_Customer_Live_Selfie__c = CRM_Constants.VAR_HTTPS + host + canonicalUri + 
             && CRM_Constants.VAR_ORIGIN_IVR.equalsIgnoreCase(c.Origin)
             && c.CRM_IVR_Call_Log__c != null;
     }
-
-    /**
-     * When Case Primary is true and IVR Call Log is set, stamp Call Log.Case__c.
-     * Uses existing Case trigger (replaces a dedicated Case record-triggered Flow).
-     * On update, runs only when Primary turns on or Call Log lookup changes.
-     */
-    public static void applyCasePrimaryToCallLog(List<Case> newCases, Map<Id, Case> oldMap) {
-        if (newCases == null || newCases.isEmpty()) {
-            return;
-        }
-        Map<Id, Id> caseIdByCallLogId = new Map<Id, Id>();
-        for (Case newCase : newCases) {
-            if (
-                newCase == null ||
-                newCase.CRM_Case_Primary__c != true ||
-                newCase.CRM_IVR_Call_Log__c == null
-            ) {
-                continue;
-            }
-            if (oldMap != null) {
-                Case oldCase = oldMap.get(newCase.Id);
-                Boolean primaryTurnedOn = oldCase == null || oldCase.CRM_Case_Primary__c != true;
-                Boolean callLogChanged =
-                    oldCase != null && oldCase.CRM_IVR_Call_Log__c != newCase.CRM_IVR_Call_Log__c;
-                if (!primaryTurnedOn && !callLogChanged) {
-                    continue;
-                }
-            }
-            caseIdByCallLogId.put(newCase.CRM_IVR_Call_Log__c, newCase.Id);
-        }
-        if (caseIdByCallLogId.isEmpty()) {
-            return;
-        }
-        List<tdc_360CTI__Call_Log__c> callLogsToUpdate = new List<tdc_360CTI__Call_Log__c>();
-        for (Id callLogId : caseIdByCallLogId.keySet()) {
-            callLogsToUpdate.add(
-                new tdc_360CTI__Call_Log__c(
-                    Id = callLogId,
-                    Case__c = caseIdByCallLogId.get(callLogId)
-                )
-            );
-        }
-        update callLogsToUpdate;
-    }
 //LCPS -1033 Added bu Keerthana
  @future(callout=true)
 public static void triggerFCAPIForTaskCreation(Set<Id> caseIds) {
