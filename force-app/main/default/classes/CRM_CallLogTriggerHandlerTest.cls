@@ -49,7 +49,7 @@ private class CRM_CallLogTriggerHandlerTest {
         );
     }
 
-    /** Builds a syntactically valid Call Log Id for in-memory {@code buildCallLogCaseLink} tests. */
+    /** Builds a syntactically valid Call Log Id for debug helper tests. */
     private static Id fakeCallLogId() {
         return Id.valueOf(
             tdc_360CTI__Call_Log__c.SObjectType.getDescribe().getKeyPrefix() + '000000000001AAA'
@@ -113,10 +113,11 @@ private class CRM_CallLogTriggerHandlerTest {
         CRM_CallLogTriggerHandler.YearRange yearRange = CRM_CallLogTriggerHandler.parseYearRangeFromCallTag(
             'UBL Loan,Final Interest Certificate,2023 To 2024'
         );
-        List<Date> bounds = CRM_CallLogTriggerHandler.statementFinancialYearBounds(yearRange);
-        System.assertEquals(2, bounds.size());
-        System.assertEquals(Date.newInstance(2023, 4, 1), bounds[0]);
-        System.assertEquals(Date.newInstance(2024, 3, 31), bounds[1]);
+        CRM_CallLogTriggerHandler.FyDateBounds bounds =
+            CRM_CallLogTriggerHandler.statementFinancialYearBounds(yearRange);
+        System.assertEquals(true, bounds.hasDates());
+        System.assertEquals(Date.newInstance(2023, 4, 1), bounds.startDate);
+        System.assertEquals(Date.newInstance(2024, 3, 31), bounds.endDate);
     }
 
     /** A single trailing year Y maps to 1 Apr Y – 31 Mar Y+1. */
@@ -125,10 +126,11 @@ private class CRM_CallLogTriggerHandlerTest {
         CRM_CallLogTriggerHandler.YearRange yearRange = CRM_CallLogTriggerHandler.parseYearRangeFromCallTag(
             'Account Statement,2024'
         );
-        List<Date> bounds = CRM_CallLogTriggerHandler.statementFinancialYearBounds(yearRange);
-        System.assertEquals(2, bounds.size());
-        System.assertEquals(Date.newInstance(2024, 4, 1), bounds[0]);
-        System.assertEquals(Date.newInstance(2025, 3, 31), bounds[1]);
+        CRM_CallLogTriggerHandler.FyDateBounds bounds =
+            CRM_CallLogTriggerHandler.statementFinancialYearBounds(yearRange);
+        System.assertEquals(true, bounds.hasDates());
+        System.assertEquals(Date.newInstance(2024, 4, 1), bounds.startDate);
+        System.assertEquals(Date.newInstance(2025, 3, 31), bounds.endDate);
     }
 
     /** Agent Transferred is used when no document template matches. */
@@ -167,146 +169,55 @@ private class CRM_CallLogTriggerHandlerTest {
         System.assertEquals(null, templateKey);
     }
 
-    /** When 360 CTI related object is Case, Case Id and Task Id are stamped on the Call Log. */
+    /** Product-loan Call Tag / template key helpers. */
     @IsTest
-    static void buildCallLogCaseLink_overwritesCaseRelatedObjectAndTask() {
-        Id logId = fakeCallLogId();
-        Id caseId = '500000000000001AAA';
-        Id taskId = '00T000000000001AAA';
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Object__c = 'Case',
-            tdc_360CTI__Related_Task_Id__c = taskId
-        );
-        tdc_360CTI__Call_Log__c callLogCaseLink = CRM_CallLogTriggerHandler.buildCallLogCaseLink(logId, caseId, source);
-        System.assertEquals(caseId, callLogCaseLink.Case__c);
-        System.assertEquals('Case', callLogCaseLink.tdc_360CTI__Related_Object__c);
-        System.assertEquals(String.valueOf(caseId), callLogCaseLink.tdc_360CTI__Related_Object_Id__c);
-        System.assertEquals(taskId, callLogCaseLink.tdc_360CTI__Related_Task_Id__c);
+    static void isProductLoan_helpers_coverTagAndTemplateKey() {
         System.assertEquals(true, CRM_CallLogTriggerHandler.isProductLoanCallTag('Personal Loan'));
         System.assertEquals(true, CRM_CallLogTriggerHandler.isProductLoanTemplateKey('PERSONAL_LOAN'));
-        System.assertEquals(null, CRM_CallLogTriggerHandler.getLinkedCaseIdFromCallLog(source));
-    }
-
-    /** Related Object Id starting with 500 is treated as Case and is overwritten. */
-    @IsTest
-    static void buildCallLogCaseLink_overridesWhenRelatedObjectIdStartsWith500() {
-        Id logId = fakeCallLogId();
-        Id caseId = '500000000000002AAA';
-        Id existingCaseId = '500000000000001AAA';
-        Id taskId = '00T000000000001AAA';
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Object__c = 'Account',
-            tdc_360CTI__Related_Object_Id__c = String.valueOf(existingCaseId),
-            tdc_360CTI__Related_Task_Id__c = taskId
+        System.assertEquals(
+            null,
+            CRM_CallLogTriggerHandler.getLinkedCaseIdFromCallLog(new tdc_360CTI__Call_Log__c())
         );
-        tdc_360CTI__Call_Log__c callLogCaseLink = CRM_CallLogTriggerHandler.buildCallLogCaseLink(logId, caseId, source);
-        System.assertEquals(caseId, callLogCaseLink.Case__c);
-        System.assertEquals('Case', callLogCaseLink.tdc_360CTI__Related_Object__c);
-        System.assertEquals(String.valueOf(caseId), callLogCaseLink.tdc_360CTI__Related_Object_Id__c);
-        System.assertEquals(taskId, callLogCaseLink.tdc_360CTI__Related_Task_Id__c);
     }
 
-    /** Related Task Id is left null when the source Call Log has no Task. */
+    /** Task repoint skipped for Account/001 and Opportunity/006; allowed when Task Id present otherwise. */
     @IsTest
-    static void buildCallLogCaseLink_omitsTaskWhenNull() {
-        Id logId = fakeCallLogId();
-        Id caseId = '500000000000001AAA';
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Object__c = 'Case'
+    static void shouldRepointCtiTask_protectsAccountAndOpportunityLinks() {
+        System.assertEquals(false, CRM_CallLogTriggerHandler.shouldRepointCtiTask(null));
+        System.assertEquals(
+            false,
+            CRM_CallLogTriggerHandler.shouldRepointCtiTask(new tdc_360CTI__Call_Log__c())
         );
-        tdc_360CTI__Call_Log__c callLogCaseLink = CRM_CallLogTriggerHandler.buildCallLogCaseLink(logId, caseId, source);
-        System.assertEquals(null, callLogCaseLink.tdc_360CTI__Related_Task_Id__c);
-    }
-
-    /** Account + 001 related fields are not overwritten; only {@code Case__c} is set. */
-    @IsTest
-    static void buildCallLogCaseLink_onlyCaseWhenNotLinkedToCase() {
-        Id logId = fakeCallLogId();
-        Id caseId = '500000000000001AAA';
-        Id accountId = '001000000000001AAA';
-        Id taskId = '00T000000000001AAA';
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Object__c = 'Account',
-            tdc_360CTI__Related_Object_Id__c = String.valueOf(accountId),
-            tdc_360CTI__Related_Task_Id__c = taskId
+        System.assertEquals(
+            false,
+            CRM_CallLogTriggerHandler.shouldRepointCtiTask(
+                new tdc_360CTI__Call_Log__c(
+                    tdc_360CTI__Related_Object__c = 'Account',
+                    tdc_360CTI__Related_Object_Id__c = '001000000000001AAA',
+                    tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
+                )
+            )
         );
-        tdc_360CTI__Call_Log__c callLogCaseLink = CRM_CallLogTriggerHandler.buildCallLogCaseLink(logId, caseId, source);
-        System.assertEquals(caseId, callLogCaseLink.Case__c);
-        System.assertEquals(null, callLogCaseLink.tdc_360CTI__Related_Object__c);
-        System.assertEquals(null, callLogCaseLink.tdc_360CTI__Related_Object_Id__c);
-        System.assertEquals(null, callLogCaseLink.tdc_360CTI__Related_Task_Id__c);
-    }
-
-    /** Opportunity + 006 related fields are not overwritten; only {@code Case__c} is set. */
-    @IsTest
-    static void buildCallLogCaseLink_onlyCaseWhenLinkedToOpportunity() {
-        Id logId = fakeCallLogId();
-        Id caseId = '500000000000001AAA';
-        Id opportunityId = '006000000000001AAA';
-        Id taskId = '00T000000000001AAA';
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Object__c = 'Opportunity',
-            tdc_360CTI__Related_Object_Id__c = String.valueOf(opportunityId),
-            tdc_360CTI__Related_Task_Id__c = taskId
+        System.assertEquals(
+            false,
+            CRM_CallLogTriggerHandler.shouldRepointCtiTask(
+                new tdc_360CTI__Call_Log__c(
+                    tdc_360CTI__Related_Object__c = 'Opportunity',
+                    tdc_360CTI__Related_Object_Id__c = '006000000000001AAA',
+                    tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
+                )
+            )
         );
-        tdc_360CTI__Call_Log__c callLogCaseLink = CRM_CallLogTriggerHandler.buildCallLogCaseLink(logId, caseId, source);
-        System.assertEquals(caseId, callLogCaseLink.Case__c);
-        System.assertEquals(null, callLogCaseLink.tdc_360CTI__Related_Object__c);
-        System.assertEquals(null, callLogCaseLink.tdc_360CTI__Related_Object_Id__c);
-        System.assertEquals(null, callLogCaseLink.tdc_360CTI__Related_Task_Id__c);
-    }
-
-    /** Blank 360 CTI related fields are filled with Case. */
-    @IsTest
-    static void buildCallLogCaseLink_overridesWhenRelatedFieldsBlank() {
-        Id logId = fakeCallLogId();
-        Id caseId = '500000000000001AAA';
-        Id taskId = '00T000000000001AAA';
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Task_Id__c = taskId
-        );
-        tdc_360CTI__Call_Log__c callLogCaseLink = CRM_CallLogTriggerHandler.buildCallLogCaseLink(logId, caseId, source);
-        System.assertEquals(caseId, callLogCaseLink.Case__c);
-        System.assertEquals('Case', callLogCaseLink.tdc_360CTI__Related_Object__c);
-        System.assertEquals(String.valueOf(caseId), callLogCaseLink.tdc_360CTI__Related_Object_Id__c);
-        System.assertEquals(taskId, callLogCaseLink.tdc_360CTI__Related_Task_Id__c);
-    }
-
-    /** Account linked to an 001 Id must not override 360 CTI related fields. */
-    @IsTest
-    static void shouldOverrideCtiRelatedFields_falseWhenAccountLinkedTo001() {
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Object__c = 'Account',
-            tdc_360CTI__Related_Object_Id__c = '001000000000001AAA',
-            tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
-        );
-        System.assertEquals(false, CRM_CallLogTriggerHandler.shouldOverrideCtiRelatedFields(source));
-    }
-
-    /** Opportunity linked to an 006 Id must not override 360 CTI related fields. */
-    @IsTest
-    static void shouldOverrideCtiRelatedFields_falseWhenOpportunityLinkedTo006() {
-        tdc_360CTI__Call_Log__c source = new tdc_360CTI__Call_Log__c(
-            tdc_360CTI__Related_Object__c = 'Opportunity',
-            tdc_360CTI__Related_Object_Id__c = '006000000000001AAA',
-            tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
-        );
-        System.assertEquals(false, CRM_CallLogTriggerHandler.shouldOverrideCtiRelatedFields(source));
-    }
-
-    /** Both related fields blank means 360 CTI related fields should be overwritten. */
-    @IsTest
-    static void shouldOverrideCtiRelatedFields_trueWhenBothRelatedFieldsBlank() {
         System.assertEquals(
             true,
-            CRM_CallLogTriggerHandler.shouldOverrideCtiRelatedFields(new tdc_360CTI__Call_Log__c())
+            CRM_CallLogTriggerHandler.shouldRepointCtiTask(
+                new tdc_360CTI__Call_Log__c(
+                    tdc_360CTI__Related_Object__c = 'Case',
+                    tdc_360CTI__Related_Object_Id__c = '500000000000001AAA',
+                    tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
+                )
+            )
         );
-    }
-
-    /** Null source Call Log does not override 360 CTI related fields. */
-    @IsTest
-    static void shouldOverrideCtiRelatedFields_falseWhenSourceNull() {
-        System.assertEquals(false, CRM_CallLogTriggerHandler.shouldOverrideCtiRelatedFields(null));
     }
 
     /** Last Call Tag segment Personal Loan resolves to PERSONAL_LOAN. */
@@ -697,71 +608,56 @@ private class CRM_CallLogTriggerHandlerTest {
         System.assert(true);
     }
 
-    /** applyCallLogCaseLinks covers empty input, skip rows, Task repoint, and DML failure logging. */
+    /** Primary multi-case key prefers Agent Transferred; otherwise last key (no list indexing). */
     @IsTest
-    static void applyCallLogCaseLinks_coversBranchesAndLogsFailure() {
-        CRM_CallLogTriggerHandler.applyCallLogCaseLinks(null);
-        CRM_CallLogTriggerHandler.applyCallLogCaseLinks(new List<tdc_360CTI__Call_Log__c>());
-        CRM_CallLogTriggerHandler.applyCallLogCaseLinks(
-            new List<tdc_360CTI__Call_Log__c>{
-                null,
-                new tdc_360CTI__Call_Log__c(Case__c = null),
-                new tdc_360CTI__Call_Log__c(Case__c = '500000000000001AAA')
-            }
+    static void resolvePrimaryMultiCaseTemplateKey_prefersAgentTransferred() {
+        System.assertEquals(
+            CRM_Constants.VAR_AGENT_TRANSFERRED,
+            CRM_CallLogTriggerHandler.resolvePrimaryMultiCaseTemplateKey(
+                new List<String>{
+                    CRM_Constants.VAR_STATEMENT_OF_ACCOUNT,
+                    CRM_Constants.VAR_AGENT_TRANSFERRED,
+                    CRM_Constants.VAR_FINAL_INTEREST_CERTIFICATE
+                }
+            )
         );
+        System.assertEquals(
+            CRM_Constants.VAR_FINAL_INTEREST_CERTIFICATE,
+            CRM_CallLogTriggerHandler.resolvePrimaryMultiCaseTemplateKey(
+                new List<String>{
+                    CRM_Constants.VAR_STATEMENT_OF_ACCOUNT,
+                    CRM_Constants.VAR_FINAL_INTEREST_CERTIFICATE
+                }
+            )
+        );
+        System.assertEquals(null, CRM_CallLogTriggerHandler.resolvePrimaryMultiCaseTemplateKey(null));
+        System.assertEquals(
+            null,
+            CRM_CallLogTriggerHandler.resolvePrimaryMultiCaseTemplateKey(new List<String>())
+        );
+    }
 
-        Opportunity opportunityRecord = createOpportunity('CaseLink');
-        tdc_360CTI__Call_Log__c callLog = buildCallLog('CaseLink', opportunityRecord.Id, null);
+    /** Primary Case flag is set and Call Log Case__c is stamped via Flow. */
+    @IsTest
+    static void callLogTrigger_afterUpdate_setsCasePrimaryAndCallLogCase() {
+        Opportunity opportunityRecord = createOpportunity('CasePrimary');
+        tdc_360CTI__Call_Log__c callLog = buildCallLog('CasePrimary', opportunityRecord.Id, null);
         insert callLog;
         callLog.tdc_360CTI__Call_Tag__c = 'UBL Loan,Agent Transferred';
         callLog.tdc_360CTI__Answered_Seconds__c = 2;
         update callLog;
         callLog = [
-            SELECT Id, Case__c, tdc_360CTI__Related_Object_Id__c, tdc_360CTI__Related_Task_Id__c
+            SELECT Id, Case__c
             FROM tdc_360CTI__Call_Log__c
             WHERE Id = :callLog.Id
         ];
-        System.assertNotEquals(null, callLog.Case__c);
-
-        Task relatedTask = new Task(
-            Subject = 'Call Log Case Link Test',
-            Status = 'Completed',
-            Priority = 'Normal',
-            WhatId = callLog.Case__c
-        );
-        insert relatedTask;
-
-        CRM_CallLogTriggerHandler.applyCallLogCaseLinks(
-            new List<tdc_360CTI__Call_Log__c>{
-                new tdc_360CTI__Call_Log__c(
-                    Id = callLog.Id,
-                    Case__c = callLog.Case__c,
-                    tdc_360CTI__Related_Object__c = 'Case',
-                    tdc_360CTI__Related_Object_Id__c = String.valueOf(callLog.Case__c),
-                    tdc_360CTI__Related_Task_Id__c = relatedTask.Id
-                )
-            }
-        );
-
-        CRM_CallLogTriggerHandler.applyCallLogCaseLinks(
-            new List<tdc_360CTI__Call_Log__c>{
-                new tdc_360CTI__Call_Log__c(
-                    Id = fakeCallLogId(),
-                    Case__c = '500000000000001AAA',
-                    tdc_360CTI__Related_Object_Id__c = '500000000000001AAA',
-                    tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
-                )
-            }
-        );
-
-        List<CRM_Integration_Log__c> linkLogs = [
-            SELECT Id
-            FROM CRM_Integration_Log__c
-            WHERE CRM_Flow_Name__c = :CRM_Constants.VAR_CRM_CALL_LOG_CASE_LINK
-            ORDER BY CreatedDate DESC
-            LIMIT 5
+        System.assertNotEquals(null, callLog.Case__c, 'Flow should stamp Call Log Case__c from primary Case');
+        Case primaryCase = [
+            SELECT Id, CRM_Case_Primary__c
+            FROM Case
+            WHERE Id = :callLog.Case__c
         ];
-        System.assert(!linkLogs.isEmpty(), 'Expected Case-link failure to be logged');
+        System.assertEquals(true, primaryCase.CRM_Case_Primary__c);
     }
 
     /** Swapped year tokens still normalize to Indian FY bounds. */
@@ -770,10 +666,11 @@ private class CRM_CallLogTriggerHandlerTest {
         CRM_CallLogTriggerHandler.YearRange yearRange = CRM_CallLogTriggerHandler.parseYearRangeFromCallTag(
             'Account Statement,2026 To 2023'
         );
-        List<Date> bounds = CRM_CallLogTriggerHandler.statementFinancialYearBounds(yearRange);
-        System.assertEquals(2, bounds.size());
-        System.assertEquals(Date.newInstance(2023, 4, 1), bounds[0]);
-        System.assertEquals(Date.newInstance(2026, 3, 31), bounds[1]);
+        CRM_CallLogTriggerHandler.FyDateBounds bounds =
+            CRM_CallLogTriggerHandler.statementFinancialYearBounds(yearRange);
+        System.assertEquals(true, bounds.hasDates());
+        System.assertEquals(Date.newInstance(2023, 4, 1), bounds.startDate);
+        System.assertEquals(Date.newInstance(2026, 3, 31), bounds.endDate);
     }
 
     /** Blank/null Call Tag parsing and debug helpers are covered. */
@@ -791,16 +688,16 @@ private class CRM_CallLogTriggerHandlerTest {
             longTag += 'x';
         }
         CRM_CallLogTriggerHandler.debugChunkedCallTag(fakeCallLogId(), longTag);
-        System.assertEquals(true, CRM_CallLogTriggerHandler.fyStatementBoundsChanged(null, new List<Date>{
-            Date.newInstance(2024, 4, 1),
-            Date.newInstance(2025, 3, 31)
-        }));
+        CRM_CallLogTriggerHandler.FyDateBounds newBounds = new CRM_CallLogTriggerHandler.FyDateBounds();
+        newBounds.startDate = Date.newInstance(2024, 4, 1);
+        newBounds.endDate = Date.newInstance(2025, 3, 31);
+        System.assertEquals(true, CRM_CallLogTriggerHandler.fyStatementBoundsChanged(null, newBounds));
+        CRM_CallLogTriggerHandler.FyDateBounds sameBounds = new CRM_CallLogTriggerHandler.FyDateBounds();
+        sameBounds.startDate = Date.newInstance(2024, 4, 1);
+        sameBounds.endDate = Date.newInstance(2025, 3, 31);
         System.assertEquals(
             false,
-            CRM_CallLogTriggerHandler.fyStatementBoundsChanged(
-                new List<Date>{ Date.newInstance(2024, 4, 1), Date.newInstance(2025, 3, 31) },
-                new List<Date>{ Date.newInstance(2024, 4, 1), Date.newInstance(2025, 3, 31) }
-            )
+            CRM_CallLogTriggerHandler.fyStatementBoundsChanged(sameBounds, newBounds)
         );
     }
 

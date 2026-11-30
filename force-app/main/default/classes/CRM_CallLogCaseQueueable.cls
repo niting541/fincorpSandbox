@@ -1,8 +1,7 @@
 /**
- * Runs Case creation after the Call Log transaction commits so managed tdc_360CTI.CallLogTrigger
- * can finish linking a generic shell Case first; the handler then inserts our document Case and
- * overwrites Case__c on the Call Log and, when the log already references a Case, 360 CTI related-object fields;
- * repoints the CTI Task WhatId only in that Case-linked scenario.
+ * Optional async Case creation for Call Logs (lock-retry). Production Call Log after-update creates Cases
+ * synchronously via {@code CRM_CallLogTriggerHandler}; Call Log {@code Case__c} is stamped by Flow
+ * {@code CRM_Case_Primary_Update_Call_Log} when {@code Case.CRM_Case_Primary__c} is true.
  */
 public without sharing class CRM_CallLogCaseQueueable implements Queueable {
     private class SimulatedLockException extends Exception {}
@@ -14,8 +13,7 @@ public without sharing class CRM_CallLogCaseQueueable implements Queueable {
 
     /**
      * Stores Call Log Ids to process after the original transaction commits.
-     * Called from {@code CRM_CallLogTriggerHandler.enqueueCaseCreationForCallLogs} (non-test path)
-     * and from {@code CRM_CallLogTriggerHandlerTest.queueable_execute_processesPersistedCallLog}.
+     * Callable for async/retry paths and unit tests that exercise Queueable Case creation.
      */
     public CRM_CallLogCaseQueueable(Set<Id> callLogIds) {
         this(callLogIds, 0);
