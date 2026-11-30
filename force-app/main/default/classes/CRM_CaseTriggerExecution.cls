@@ -1216,6 +1216,41 @@ c.CRM_Customer_Live_Selfie__c = CRM_Constants.VAR_HTTPS + host + canonicalUri + 
             && CRM_Constants.VAR_ORIGIN_IVR.equalsIgnoreCase(c.Origin)
             && c.CRM_IVR_Call_Log__c != null;
     }
+
+    /*****************************************************
+* Method Name: applyCasePrimaryToCallLog
+* Description: Flow replacement for CRM_Case_Primary_Update_Call_Log.
+*              When Case.CRM_Case_Primary__c is true and CRM_IVR_Call_Log__c is set,
+*              stamps Call Log Case__c to this Case Id (CreateAndUpdate after-save).
+*****************************************************/
+    public static void applyCasePrimaryToCallLog(List<Case> newCases) {
+        if (newCases == null || newCases.isEmpty()) {
+            return;
+        }
+
+        Map<Id, Id> callLogIdToPrimaryCaseId = new Map<Id, Id>();
+        for (Case caseRec : newCases) {
+            if (caseRec == null) {
+                continue;
+            }
+            if (caseRec.CRM_Case_Primary__c == true && caseRec.CRM_IVR_Call_Log__c != null) {
+                callLogIdToPrimaryCaseId.put(caseRec.CRM_IVR_Call_Log__c, caseRec.Id);
+            }
+        }
+
+        if (callLogIdToPrimaryCaseId.isEmpty()) {
+            return;
+        }
+
+        List<tdc_360CTI__Call_Log__c> callLogsToUpdate = new List<tdc_360CTI__Call_Log__c>();
+        for (Id callLogId : callLogIdToPrimaryCaseId.keySet()) {
+            callLogsToUpdate.add(new tdc_360CTI__Call_Log__c(
+                Id = callLogId,
+                Case__c = callLogIdToPrimaryCaseId.get(callLogId)
+            ));
+        }
+        update callLogsToUpdate;
+    }
 //LCPS -1033 Added bu Keerthana
  @future(callout=true)
 public static void triggerFCAPIForTaskCreation(Set<Id> caseIds) {

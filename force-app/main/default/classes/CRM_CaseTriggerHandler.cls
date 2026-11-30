@@ -140,6 +140,7 @@ public class CRM_CaseTriggerHandler implements ITriggerHandler {
              //CRM_CaseTriggerExecution.triggerFCAPIForTaskCreation(newItems.keySet());
              //CRM_CaseTriggerExecution.shareCasesWithIOUsers(Trigger.new);
          }
+            CRM_CaseTriggerExecution.applyCasePrimaryToCallLog((List<Case>) newItems.values());
         }
         
         
@@ -208,6 +209,7 @@ public class CRM_CaseTriggerHandler implements ITriggerHandler {
         //CRM_CaseTriggerExecution.sendSurvey((Map < Id, Case > ) newItems);
          CRM_CaseTriggerExecution.send_Email_Verification(trigger.new);
          CRM_CaseTriggerExecution.syncChildFileToParent(Trigger.new,  (Map<Id, Case>) oldItems);//Added by Akash for LCPS-941
+        CRM_CaseTriggerExecution.applyCasePrimaryToCallLog((List<Case>) newItems.values());
         if (!System.isBatch() && !System.isFuture()) { 
             CRM_CaseTriggerExecution.triggerSOAForAPICases(newItems.keySet());
         }

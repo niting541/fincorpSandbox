@@ -457,10 +457,17 @@ private class CRM_CallLogTriggerHandlerTest {
         System.assertEquals(CRM_Constants.VAR_DOC_TYPE_STATEMENTOFACCOUNT, createdCases[0].Subject);
     }
 
-    /** After update creates a product-loan Case without Opportunity. */
+    /** After update creates a product-loan Case without Opportunity; Account comes from Call Log. */
     @IsTest
     static void callLogTrigger_afterUpdate_createsProductLoanCaseWithoutOpportunity() {
+        Account accountRecord = new Account(
+            CRM_Is_Permanent_Address_Mailing__c = true,
+            Name = 'Call Log Product Loan No Opp'
+        );
+        insert accountRecord;
+
         tdc_360CTI__Call_Log__c callLog = buildCallLog('ProductLoan', null, null);
+        callLog.tdc_360CTI__Account__c = accountRecord.Id;
         insert callLog;
 
         Test.startTest();
@@ -469,12 +476,14 @@ private class CRM_CallLogTriggerHandlerTest {
         Test.stopTest();
 
         List<Case> createdCases = [
-            SELECT Id, Subject, CRM_IVR_Call_Log__c
+            SELECT Id, Subject, CRM_IVR_Call_Log__c, AccountId, CRM_App_Id__c
             FROM Case
             WHERE CRM_IVR_Call_Log__c = :callLog.Id
         ];
         System.assertEquals(1, createdCases.size());
         System.assertNotEquals(null, createdCases[0].Id);
+        System.assertEquals(accountRecord.Id, createdCases[0].AccountId);
+        System.assertEquals(null, createdCases[0].CRM_App_Id__c);
     }
 
     /** After update creates one Case per distinct document type in the Call Tag. */

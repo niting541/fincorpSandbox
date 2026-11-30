@@ -8,6 +8,8 @@ files = [
     'force-app/main/default/classes/CRM_CallLogTriggerHandler.cls',
     'force-app/main/default/classes/CRM_CallLogTriggerHandlerTest.cls',
     'force-app/main/default/classes/CRM_CallLogCaseQueueable.cls',
+    'force-app/main/default/classes/CRM_CaseTriggerExecution.cls',
+    'force-app/main/default/classes/CRM_CaseTriggerHandler.cls',
     'force-app/main/default/flows/CRM_Case_Primary_Update_Call_Log.flow-meta.xml',
 ]
 diff = subprocess.check_output(
@@ -134,12 +136,13 @@ thin = Border(left=side, right=side, top=side, bottom=side)
 
 ws = wb.active
 ws.title = 'Summary'
-ws['A1'] = 'CRM Call Log architecture — final old vs new (with Task restore)'
+ws['A1'] = 'CRM Call Log architecture — final old vs new (Case trigger stamp)'
 ws['A1'].font = title_font
 ws.merge_cells('A1:F1')
 ws['A2'] = (
-    'Baseline: git HEAD. Includes Case Primary Flow, dead-code removal, primary hygiene, '
-    'Task WhatId restore, Account/Opp Related protect rules.'
+    'Baseline: git HEAD + working tree. Call Log.Case__c stamped from Case Apex '
+    '(applyCasePrimaryToCallLog). Flow CRM_Case_Primary_Update_Call_Log is Obsolete. '
+    'Queueable unused on live path. Task WhatId restore + Account/Opp protect rules kept.'
 )
 ws['A2'].font = Font(name='Arial', size=9, italic=True)
 ws.merge_cells('A2:F2')
@@ -147,9 +150,15 @@ ws.merge_cells('A2:F2')
 summary_blocks = [
     (
         'ADDED',
-        'Flow CRM_Case_Primary_Update_Call_Log',
-        'Case after-save: if CRM_Case_Primary__c=true and CRM_IVR_Call_Log__c set → Call Log.Case__c = Case Id.',
-        'Best practice: stamp Call Log from Case, not same-object Call Log DML.',
+        'CRM_CaseTriggerExecution.applyCasePrimaryToCallLog',
+        'Case after-insert/update: if CRM_Case_Primary__c=true and CRM_IVR_Call_Log__c set → Call Log.Case__c = Case Id.',
+        'Flow replacement (same entry filters as CRM_Case_Primary_Update_Call_Log). No Call Log self-DML.',
+    ),
+    (
+        'ADDED',
+        'CRM_CaseTriggerHandler AfterInsert / AfterUpdate wire-up',
+        'Calls applyCasePrimaryToCallLog on Case after-save (existing Case trigger path).',
+        'Only new method + 2 call sites; other Case trigger logic unchanged.',
     ),
     (
         'ADDED',
@@ -183,15 +192,21 @@ summary_blocks = [
     ),
     (
         'REMOVED',
+        'Active Flow CRM_Case_Primary_Update_Call_Log',
+        'Flow set to Obsolete; stamp moved to Case trigger method.',
+        'Avoids double stamp; Case Apex is the owner of Call Log.Case__c.',
+    ),
+    (
+        'REMOVED',
         'applyCallLogCaseLinks Call Log update',
         'No more update callLogLinks from Call Log after-update.',
-        'Call Log.Case__c owned by Flow.',
+        'Call Log.Case__c owned by Case trigger (applyCasePrimaryToCallLog).',
     ),
     (
         'REMOVED',
         'buildCallLogCaseLink',
         'No longer builds Call Log Case__c / Related_* update rows.',
-        'Dead after Flow owns Case__c stamp.',
+        'Dead after Case Apex owns Case__c stamp.',
     ),
     (
         'REMOVED',
@@ -203,7 +218,7 @@ summary_blocks = [
         'REMOVED',
         'bypassCallLogAfterUpdate',
         'Bypass only existed for Call Log self-DML re-entry.',
-        'No longer needed; stamp-only Call Log updates do not re-qualify Case create.',
+        'No longer needed; Case__c stamp is cross-object from Case trigger.',
     ),
     (
         'REMOVED',
@@ -214,8 +229,14 @@ summary_blocks = [
     (
         'UNCHANGED',
         'Call Log Account / Opportunity lookups + Related Account/Opp',
-        'Not written by this handler (same as protected path before).',
-        '360 CTI values remain; only Case__c is stamped via Flow.',
+        'Not written by Call Log handler (same as protected path before).',
+        '360 CTI values remain; only Case__c is stamped via Case trigger.',
+    ),
+    (
+        'UNCHANGED',
+        'CRM_CallLogCaseQueueable',
+        'Not used on the normal Call Log after-update Case-create path.',
+        'Comments only; live stamp is Case trigger, not Queueable.',
     ),
 ]
 
@@ -297,7 +318,8 @@ ws3['A1'].font = Font(name='Arial', bold=True, size=12)
 ws3['C1'] = 'Quick checklist — Removed'
 ws3['C1'].font = Font(name='Arial', bold=True, size=12)
 added = [
-    'CRM_Case_Primary_Update_Call_Log (Flow)',
+    'CRM_CaseTriggerExecution.applyCasePrimaryToCallLog (Flow replacement)',
+    'CRM_CaseTriggerHandler AfterInsert/AfterUpdate call sites',
     'CRM_Case_Primary__c set in buildCase',
     'resolvePrimaryMultiCaseTemplateKey',
     'clearStalePrimaryFlags',
@@ -307,6 +329,7 @@ added = [
     'Fail-closed rethrow after integration log',
 ]
 removed = [
+    'Active Flow CRM_Case_Primary_Update_Call_Log (now Obsolete)',
     'Call Log self-update (update callLogLinks)',
     'buildCallLogCaseLink',
     'shouldOverrideCtiRelatedFields (old Related_* writer)',
@@ -315,6 +338,7 @@ removed = [
     'CTI_RELATED_OBJECT_* constants',
     'DOCUMENT_GENERATION_RT_ID hardcoded comment',
     'Writing Related_Object / Related_Object_Id on Call Log',
+    'Queueable on live Case-create / Case__c stamp path',
 ]
 for i, text in enumerate(added, 3):
     ws3.cell(i, 1, 'ADDED').font = body_font

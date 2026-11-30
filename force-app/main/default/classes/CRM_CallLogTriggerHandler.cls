@@ -3,29 +3,19 @@
 * (covers 360CTI populating those fields on a later save). Insert does not create Cases.
 * Single class: trigger → TriggerDispatcher → this handler (same pattern as Case / Departmental Task).
 *
-* Call Log links to Opportunity; Case links to the same Opportunity via CRM_App_Id__c. The IVR Case is tied to the
-* Call Log only through {@code Case.CRM_IVR_Call_Log__c} (lookup to {@code tdc_360CTI__Call_Log__c}). That field is
-* set on Case insert. Each qualifying Call Log update creates a new Case (no open-case reuse).
-* FY-only Call Tag changes update CRM_Start_Date__c / CRM_End_Date__c on the linked Case when the first matched
-* template is unchanged and the document template includes a statement date range.
-* When the Call Tag lists multiple of the five IVR request types (final/provisional certificate, repayment schedule,
-* account statement, agent transferred), one Case is created per distinct type (tag order; repeats deduped).
-* Call Log {@code Case__c} is set by Flow from the Case with {@code CRM_Case_Primary__c = true}
-* (Agent Transferred when present; otherwise the last multi-case type). Other Cases link via
-* {@code CRM_IVR_Call_Log__c} only. Re-processing creates only missing types. Product-loan tags stay one Case each.
-* A new Case is inserted when the log first qualifies, Opportunity changes, the tag gains new request types, or the first matched template changes.
-* Document-generation tags take priority; if none match and the tag contains Agent Transferred, a transfer Case is created instead
-* when {@code tdc_360CTI__Answered_Seconds__c} is greater than 1. Agent Transferred Cases are not created at 1 second or below.
-* Product-loan tags (last CSV segment only) create a Closed Case with no Account or Opportunity required;
-* doc-generation and Agent Transferred tags still require Opportunity (and Account on the loan).
-* Case creation runs synchronously in after-update. The primary IVR Case is flagged with
-* {@code Case.CRM_Case_Primary__c = true} (Agent Transferred when present; otherwise the last multi-case type).
-* Call Log {@code Case__c} is stamped by record-triggered Flow {@code CRM_Case_Primary_Update_Call_Log}
-* when {@code CRM_Case_Primary__c} is true (not by same-object Call Log DML from this handler).
-* CTI Account/Opportunity Related Object fields on the Call Log are left as 360 CTI set them (not overwritten).
-* When a Related Task Id exists and Related Object is not a protected Account/001 or Opportunity/006 link,
-* that Task {@code WhatId} is repointed to the primary Case (cross-object DML).
-* Same-transaction duplicate inserts for the same Call Log Id are avoided via a static guard.
+* Case creation requires a resolvable Call Tag only (Agent Transferred also needs Answered Seconds &gt; 1).
+* Opportunity, Account, Related Task/Object are NOT required to create Cases:
+* - If Opportunity is present → set Case {@code CRM_App_Id__c} + Account from Opp.
+* - Else if Call Log Account is present → set Case Account from {@code tdc_360CTI__Account__c}.
+* - Else create Case with no Account / App Id.
+* Related Task/Object do not gate Case create; Task WhatId is repointed only when Related Task Id exists
+* and Related Object is not a protected Account/001 or Opportunity/006 link.
+* Linking: primary IVR Case gets {@code CRM_Case_Primary__c = true} (Agent Transferred preferred; else last
+* multi-case type / single Case). Case after-save stamps Call Log {@code Case__c} from that Primary flag
+* (no same-object Call Log DML from this handler). Other Cases link via {@code CRM_IVR_Call_Log__c} only.
+* Multi-case tags (final/provisional certificate, repayment schedule, account statement, agent transferred)
+* create one Case per distinct type. Product-loan tags create one Closed Case. Re-processing inserts only
+* missing types. FY-only Call Tag year changes refresh statement dates on linked Cases when Opp+tag present.
 * Statement/certificate CRM_Start/End_Date__c use Indian FY (1 Apr first year – 31 Mar last year) from parsed tag years.
 *
 * IsDisabled() uses hierarchy custom setting CRM_Trigger_Execution_Handler__c: one row per Profile Id.
@@ -487,18 +477,9 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
             if (String.isBlank(newCallLog.tdc_360CTI__Call_Tag__c)) {
                 continue;
             }
-            if (newCallLog.tdc_360CTI__Opportunity__c == null) {
-                if (
-                    isProductLoanCallTag(newCallLog.tdc_360CTI__Call_Tag__c) &&
-                    (callTagChanged || String.isBlank(oldCallLog.tdc_360CTI__Call_Tag__c))
-                ) {
-                    qualifyingCallLogs.add(newCallLog);
-                }
-                continue;
-            }
-            Boolean previouslyUnqualified =
-                oldCallLog.tdc_360CTI__Opportunity__c == null ||
-                String.isBlank(oldCallLog.tdc_360CTI__Call_Tag__c);
+            // Opportunity is optional. Qualify on Call Tag / Opp / answered-seconds changes even when Opp is blank
+            // (New Loan / product-loan often has no Opportunity).
+            Boolean previouslyUnqualified = String.isBlank(oldCallLog.tdc_360CTI__Call_Tag__c);
             Boolean opportunityChanged =
                 newCallLog.tdc_360CTI__Opportunity__c != oldCallLog.tdc_360CTI__Opportunity__c;
             YearRange newYearRange = parseYearRangeFromCallTag(newCallLog.tdc_360CTI__Call_Tag__c);
@@ -1168,18 +1149,18 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
         }
 
         Set<Id> oppIds = new Set<Id>();
-        Boolean hasProductLoanWithoutOpportunity = false;
+        Boolean hasCallTagForCaseCreate = false;
         for (tdc_360CTI__Call_Log__c row : newRows) {
             if (row == null || String.isBlank(row.tdc_360CTI__Call_Tag__c)) {
                 continue;
             }
+            hasCallTagForCaseCreate = true;
             if (row.tdc_360CTI__Opportunity__c != null) {
                 oppIds.add(row.tdc_360CTI__Opportunity__c);
-            } else if (isProductLoanCallTag(row.tdc_360CTI__Call_Tag__c)) {
-                hasProductLoanWithoutOpportunity = true;
             }
         }
-        if (oppIds.isEmpty() && !hasProductLoanWithoutOpportunity) {
+        // Opportunity is optional — proceed whenever a Call Tag is present.
+        if (!hasCallTagForCaseCreate) {
             return insertedCaseForLogIds;
         }
         
@@ -1235,10 +1216,13 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
             Date startDate = fyBounds.startDate;
             Date endDate = fyBounds.endDate;
             
-            if (!multiCaseKeys.isEmpty() && latestRow.tdc_360CTI__Opportunity__c != null) {
-                Opportunity opp = oppById.get(latestRow.tdc_360CTI__Opportunity__c);
-                if (opp == null || opp.AccountId == null) {
-                    continue;
+            if (!multiCaseKeys.isEmpty()) {
+                // Opp optional: use it when present and valid; otherwise create Cases without Opp.
+                Opportunity opp = latestRow.tdc_360CTI__Opportunity__c != null
+                    ? oppById.get(latestRow.tdc_360CTI__Opportunity__c)
+                    : null;
+                if (opp != null && opp.AccountId == null) {
+                    opp = null;
                 }
                 String primaryTemplateKey = resolvePrimaryMultiCaseTemplateKey(multiCaseKeys);
                 Id primaryCaseId = existingForLog.get(primaryTemplateKey);
@@ -1309,35 +1293,15 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
             if (docTemplate == null || String.isBlank(docTemplate.subQuery)) {
                 continue;
             }
-            
-            if (
-                latestRow.tdc_360CTI__Opportunity__c == null &&
-                !isProductLoanTemplateKey(templateKey)
-            ) {
-                continue;
+
+            // Opp optional: link when present and valid; otherwise create without Opp (New Loan path).
+            Opportunity opp = null;
+            if (latestRow.tdc_360CTI__Opportunity__c != null) {
+                opp = oppById.get(latestRow.tdc_360CTI__Opportunity__c);
+                if (opp != null && opp.AccountId == null) {
+                    opp = null;
+                }
             }
-            if (latestRow.tdc_360CTI__Opportunity__c == null) {
-                toInsert.add(
-                    buildCase(
-                        new CaseBuildRequest(
-                            null,
-                            latestRow,
-                            docTemplate,
-                            startDate,
-                            endDate,
-                            templateKey,
-                            true
-                        )
-                    )
-                );
-                continue;
-            }
-            
-            Opportunity opp = oppById.get(latestRow.tdc_360CTI__Opportunity__c);
-            if (opp == null || opp.AccountId == null) {
-                continue;
-            }
-            
             toInsert.add(
                 buildCase(
                     new CaseBuildRequest(
@@ -1665,7 +1629,8 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
 
     /**
 * Builds an IVR document/product/transfer Case from Opportunity (when present), Call Log, and matched template.
-* Sets {@code CRM_Case_Primary__c} when this Case is the Call Log primary (Flow stamps Call Log {@code Case__c}).
+* Opportunity is optional: when present, sets Account + {@code CRM_App_Id__c}; when absent, sets Account from
+* Call Log Account if available. Sets {@code CRM_Case_Primary__c} when this Case is the Call Log primary.
 * Called from {@link #createCasesFromCallLogs} for each missing template key.
 */
     private static Case buildCase(CaseBuildRequest request) {
@@ -1673,6 +1638,8 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
         if (request.opp != null) {
             newCase.AccountId = request.opp.AccountId;
             newCase.CRM_App_Id__c = request.opp.Id;
+        } else if (request.logRow != null && request.logRow.tdc_360CTI__Account__c != null) {
+            newCase.AccountId = request.logRow.tdc_360CTI__Account__c;
         }
         newCase.RecordTypeId = CORPORATE_NOT_LOGGED_CASE_RT_ID;
         Id corporateQueueId = getCorporateEmailQueueId();
