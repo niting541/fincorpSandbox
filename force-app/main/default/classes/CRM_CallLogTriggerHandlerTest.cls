@@ -646,9 +646,9 @@ private class CRM_CallLogTriggerHandlerTest {
         );
     }
 
-    /** Primary Case flag is set and Call Log Case__c is stamped via Flow. */
+    /** Call Log Case__c is stamped on Case after-insert (Agent Transferred preferred). */
     @IsTest
-    static void callLogTrigger_afterUpdate_setsCasePrimaryAndCallLogCase() {
+    static void callLogTrigger_afterUpdate_stampsCallLogCaseFromIvrCase() {
         Opportunity opportunityRecord = createOpportunity('CasePrimary');
         tdc_360CTI__Call_Log__c callLog = buildCallLog('CasePrimary', opportunityRecord.Id, null);
         insert callLog;
@@ -660,13 +660,14 @@ private class CRM_CallLogTriggerHandlerTest {
             FROM tdc_360CTI__Call_Log__c
             WHERE Id = :callLog.Id
         ];
-        System.assertNotEquals(null, callLog.Case__c, 'Flow should stamp Call Log Case__c from primary Case');
-        Case primaryCase = [
-            SELECT Id, CRM_Case_Primary__c
+        System.assertNotEquals(null, callLog.Case__c, 'Case after-insert should stamp Call Log Case__c');
+        Case linkedCase = [
+            SELECT Id, CRM_Sub_Query_Descriptions__c, CRM_IVR_Call_Log__c
             FROM Case
             WHERE Id = :callLog.Case__c
         ];
-        System.assertEquals(true, primaryCase.CRM_Case_Primary__c);
+        System.assertEquals(callLog.Id, linkedCase.CRM_IVR_Call_Log__c);
+        System.assertEquals(CRM_Constants.VAR_TRANSFER_TO_AGENT, linkedCase.CRM_Sub_Query_Descriptions__c);
     }
 
     /** Swapped year tokens still normalize to Indian FY bounds. */

@@ -1219,25 +1219,33 @@ c.CRM_Customer_Live_Selfie__c = CRM_Constants.VAR_HTTPS + host + canonicalUri + 
 
     /*****************************************************
 * Method Name: applyCasePrimaryToCallLog
-* Description: Flow replacement for CRM_Case_Primary_Update_Call_Log.
-*              When Case.CRM_Case_Primary__c is true and CRM_IVR_Call_Log__c is set,
-*              stamps Call Log Case__c to this Case Id (CreateAndUpdate after-save).
+* Description: On Case after-insert, stamps Call Log Case__c for IVR Cases linked via
+*              CRM_IVR_Call_Log__c. Primary Case is chosen without CRM_Case_Primary__c:
+*              Agent Transferred (Transfer to Agent) preferred; otherwise the newest Case
+*              for that Call Log. Cross-object Call Log update only — no Case field updates.
 *****************************************************/
     public static void applyCasePrimaryToCallLog(List<Case> newCases) {
         if (newCases == null || newCases.isEmpty()) {
             return;
         }
 
-        Map<Id, Id> callLogIdToPrimaryCaseId = new Map<Id, Id>();
+        Set<Id> callLogIds = new Set<Id>();
         for (Case caseRec : newCases) {
-            if (caseRec == null) {
+            if (caseRec == null || caseRec.CRM_IVR_Call_Log__c == null) {
                 continue;
             }
-            if (caseRec.CRM_Case_Primary__c == true && caseRec.CRM_IVR_Call_Log__c != null) {
-                callLogIdToPrimaryCaseId.put(caseRec.CRM_IVR_Call_Log__c, caseRec.Id);
+            if (
+                String.isBlank(caseRec.Origin) ||
+                CRM_Constants.VAR_ORIGIN_IVR.equalsIgnoreCase(caseRec.Origin)
+            ) {
+                callLogIds.add(caseRec.CRM_IVR_Call_Log__c);
             }
         }
+        if (callLogIds.isEmpty()) {
+            return;
+        }
 
+        Map<Id, Id> callLogIdToPrimaryCaseId = resolveIvrPrimaryCaseIdByCallLog(callLogIds);
         if (callLogIdToPrimaryCaseId.isEmpty()) {
             return;
         }
@@ -1250,6 +1258,54 @@ c.CRM_Customer_Live_Selfie__c = CRM_Constants.VAR_HTTPS + host + canonicalUri + 
             ));
         }
         update callLogsToUpdate;
+    }
+
+    /**
+     * Picks Call Log → primary Case Id: Agent Transferred preferred, else newest Case.
+     */
+    private static Map<Id, Id> resolveIvrPrimaryCaseIdByCallLog(Set<Id> callLogIds) {
+        Map<Id, Id> primaryByCallLogId = new Map<Id, Id>();
+        if (callLogIds == null || callLogIds.isEmpty()) {
+            return primaryByCallLogId;
+        }
+
+        Map<Id, Id> agentTransferredByCallLogId = new Map<Id, Id>();
+        Map<Id, Id> newestCaseByCallLogId = new Map<Id, Id>();
+        for (Case ivrCase : [
+            SELECT Id, CRM_IVR_Call_Log__c, CRM_Sub_Query_Descriptions__c, Subject, CreatedDate
+            FROM Case
+            WHERE CRM_IVR_Call_Log__c IN :callLogIds
+            ORDER BY CreatedDate ASC
+        ]) {
+            Id callLogId = ivrCase.CRM_IVR_Call_Log__c;
+            if (callLogId == null) {
+                continue;
+            }
+            newestCaseByCallLogId.put(callLogId, ivrCase.Id);
+            if (isAgentTransferredIvrCase(ivrCase)) {
+                agentTransferredByCallLogId.put(callLogId, ivrCase.Id);
+            }
+        }
+
+        for (Id callLogId : callLogIds) {
+            if (agentTransferredByCallLogId.containsKey(callLogId)) {
+                primaryByCallLogId.put(callLogId, agentTransferredByCallLogId.get(callLogId));
+            } else if (newestCaseByCallLogId.containsKey(callLogId)) {
+                primaryByCallLogId.put(callLogId, newestCaseByCallLogId.get(callLogId));
+            }
+        }
+        return primaryByCallLogId;
+    }
+
+    private static Boolean isAgentTransferredIvrCase(Case ivrCase) {
+        if (ivrCase == null) {
+            return false;
+        }
+        String subQuery = ivrCase.CRM_Sub_Query_Descriptions__c;
+        String subject = ivrCase.Subject;
+        String transferPhrase = CRM_Constants.VAR_TRANSFER_TO_AGENT;
+        return (!String.isBlank(subQuery) && subQuery.equalsIgnoreCase(transferPhrase))
+            || (!String.isBlank(subject) && subject.equalsIgnoreCase(transferPhrase));
     }
 //LCPS -1033 Added bu Keerthana
  @future(callout=true)

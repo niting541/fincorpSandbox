@@ -10,9 +10,9 @@
 * - Else create Case with no Account / App Id.
 * Related Task/Object do not gate Case create; Task WhatId is repointed only when Related Task Id exists
 * and Related Object is not a protected Account/001 or Opportunity/006 link.
-* Linking: primary IVR Case gets {@code CRM_Case_Primary__c = true} (Agent Transferred preferred; else last
-* multi-case type / single Case). Case after-save stamps Call Log {@code Case__c} from that Primary flag
-* (no same-object Call Log DML from this handler). Other Cases link via {@code CRM_IVR_Call_Log__c} only.
+* Linking: every Case gets {@code CRM_IVR_Call_Log__c}. Case after-insert stamps Call Log {@code Case__c}
+* (Agent Transferred preferred; else newest Case for that Call Log). No {@code CRM_Case_Primary__c} and
+* no Case updates after Closed create. No same-object Call Log DML from this handler.
 * Multi-case tags (final/provisional certificate, repayment schedule, account statement, agent transferred)
 * create one Case per distinct type. Product-loan tags create one Closed Case. Re-processing inserts only
 * missing types. FY-only Call Tag year changes refresh statement dates on linked Cases when Opp+tag present.
@@ -387,38 +387,8 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
     }
 
     /**
-* Clears stale {@code CRM_Case_Primary__c} on other IVR Cases for the same Call Logs so only one primary remains.
-* {@code keepPrimaryCaseIds} are Cases that should stay (or become) primary.
-* Called from {@link #createCasesFromCallLogs}.
-*/
-    private static void clearStalePrimaryFlags(Set<Id> callLogIds, Set<Id> keepPrimaryCaseIds) {
-        if (callLogIds == null || callLogIds.isEmpty() || !canResolveLinkedCase()) {
-            return;
-        }
-        ensureCaseToCallLogFieldMetadata();
-        if (String.isBlank(caseToCallLogFieldApiName)) {
-            return;
-        }
-        String soql =
-            'SELECT Id FROM Case WHERE ' +
-            caseToCallLogFieldApiName +
-            ' IN :callLogIds AND CRM_Case_Primary__c = true';
-        if (keepPrimaryCaseIds != null && !keepPrimaryCaseIds.isEmpty()) {
-            soql += ' AND Id NOT IN :keepPrimaryCaseIds';
-        }
-        List<Case> stalePrimaryCases = Database.query(soql);
-        if (stalePrimaryCases.isEmpty()) {
-            return;
-        }
-        List<Case> casesToClear = new List<Case>();
-        for (Case stalePrimaryCase : stalePrimaryCases) {
-            casesToClear.add(new Case(Id = stalePrimaryCase.Id, CRM_Case_Primary__c = false));
-        }
-        update casesToClear;
-    }
-
-    /**
 * Primary multi-case template: Agent Transferred if present; otherwise the last key in tag order.
+* Used for Task repoint target selection after Case create (Call Log Case__c is stamped on Case insert).
 * Called from {@link #createCasesFromCallLogs}.
 */
     @TestVisible
@@ -1137,7 +1107,7 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
     
     /**
 * Inserts missing IVR Cases for qualifying Call Logs and flags the primary Case with
-* {@code CRM_Case_Primary__c} so Flow can stamp Call Log {@code Case__c}.
+* Call Log {@code Case__c}; Case after-insert stamps Call Log using Agent Transferred / newest rules.
 * Same-transaction duplicates are skipped via static guards.
 * Called from {@link #processCallLogsForCases}.
 */
@@ -1178,8 +1148,6 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
             ? loadExistingIvrCaseTemplateKeysByCallLogId(callLogIdsInBatch)
             : new Map<Id, Map<String, Id>>();
         List<Case> toInsert = new List<Case>();
-        List<Case> existingCasesToMarkPrimary = new List<Case>();
-        Set<Id> callLogIdsQueuedForPrimaryMark = new Set<Id>();
         Map<Id, Id> primaryCaseIdByCallLogId = new Map<Id, Id>();
         Map<Id, tdc_360CTI__Call_Log__c> sourceLogById = new Map<Id, tdc_360CTI__Call_Log__c>();
         for (tdc_360CTI__Call_Log__c sourceRow : newRows) {
@@ -1225,7 +1193,6 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
                     opp = null;
                 }
                 String primaryTemplateKey = resolvePrimaryMultiCaseTemplateKey(multiCaseKeys);
-                Id primaryCaseId = existingForLog.get(primaryTemplateKey);
                 Boolean queuedInsertForLog = false;
                 for (String templateKey : multiCaseKeys) {
                     if (existingForLog.containsKey(templateKey)) {
@@ -1243,22 +1210,16 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
                                 docTemplate,
                                 startDate,
                                 endDate,
-                                templateKey,
-                                templateKey == primaryTemplateKey
+                                templateKey
                             )
                         )
                     );
                     queuedInsertForLog = true;
                 }
-                if (
-                    primaryCaseId != null &&
-                    !callLogIdsQueuedForPrimaryMark.contains(row.Id)
-                ) {
-                    existingCasesToMarkPrimary.add(
-                        new Case(Id = primaryCaseId, CRM_Case_Primary__c = true)
-                    );
+                // Task repoint target only — Call Log Case__c stamped on Case after-insert.
+                Id primaryCaseId = existingForLog.get(primaryTemplateKey);
+                if (primaryCaseId != null) {
                     primaryCaseIdByCallLogId.put(row.Id, primaryCaseId);
-                    callLogIdsQueuedForPrimaryMark.add(row.Id);
                 }
                 if (!queuedInsertForLog) {
                     callLogIdsAlreadyUsedForCaseInsert.add(row.Id);
@@ -1277,15 +1238,8 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
             if (existingForLog.containsKey(templateKey)) {
                 Id existingCaseId = existingForLog.get(templateKey);
                 callLogIdsAlreadyUsedForCaseInsert.add(row.Id);
-                if (
-                    existingCaseId != null &&
-                    !callLogIdsQueuedForPrimaryMark.contains(row.Id)
-                ) {
-                    existingCasesToMarkPrimary.add(
-                        new Case(Id = existingCaseId, CRM_Case_Primary__c = true)
-                    );
+                if (existingCaseId != null) {
                     primaryCaseIdByCallLogId.put(row.Id, existingCaseId);
-                    callLogIdsQueuedForPrimaryMark.add(row.Id);
                 }
                 continue;
             }
@@ -1310,47 +1264,13 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
                         docTemplate,
                         startDate,
                         endDate,
-                        templateKey,
-                        true
+                        templateKey
                     )
                 )
             );
         }
-        
-        Set<Id> callLogIdsNeedingPrimary = new Set<Id>(callLogIdsQueuedForPrimaryMark);
-        Set<Id> keepPrimaryCaseIds = new Set<Id>();
-        for (Case existingPrimaryCase : existingCasesToMarkPrimary) {
-            if (existingPrimaryCase != null && existingPrimaryCase.Id != null) {
-                keepPrimaryCaseIds.add(existingPrimaryCase.Id);
-            }
-        }
-        ensureCaseToCallLogFieldMetadata();
-        for (Case caseToCreate : toInsert) {
-            if (
-                caseToCreate == null ||
-                caseToCreate.CRM_Case_Primary__c != true ||
-                String.isBlank(caseToCallLogFieldApiName)
-            ) {
-                continue;
-            }
-            Id primaryCallLogId = (Id) caseToCreate.get(caseToCallLogFieldApiName);
-            if (primaryCallLogId != null) {
-                callLogIdsNeedingPrimary.add(primaryCallLogId);
-            }
-        }
-        if (!callLogIdsNeedingPrimary.isEmpty()) {
-            try {
-                clearStalePrimaryFlags(callLogIdsNeedingPrimary, keepPrimaryCaseIds);
-            } catch (Exception error) {
-                logCallLogIntegrationError(
-                    CRM_Constants.VAR_CRM_CALL_LOG_CASE_LINK,
-                    CRM_Constants.VAR_CALL_LOG_CASE_LINK_FAILED,
-                    error
-                );
-                throw error;
-            }
-        }
 
+        ensureCaseToCallLogFieldMetadata();
         if (!toInsert.isEmpty()) {
             try {
                 insert toInsert;
@@ -1364,7 +1284,11 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
                     }
                     callLogIdsAlreadyUsedForCaseInsert.add(callLogId);
                     insertedCaseForLogIds.add(callLogId);
-                    if (createdCase.CRM_Case_Primary__c == true) {
+                    // Prefer Agent Transferred among inserted; else newest wins for Task repoint.
+                    Boolean isAgentTransferred =
+                        createdCase.CRM_Sub_Query_Descriptions__c == CRM_Constants.VAR_TRANSFER_TO_AGENT
+                        || createdCase.Subject == CRM_Constants.VAR_TRANSFER_TO_AGENT;
+                    if (isAgentTransferred || !primaryCaseIdByCallLogId.containsKey(callLogId)) {
                         primaryCaseIdByCallLogId.put(callLogId, createdCase.Id);
                     }
                 }
@@ -1372,18 +1296,6 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
                 logCallLogIntegrationError(
                     CRM_Constants.VAR_CRM_CALL_LOG_CASE_INSERT,
                     CRM_Constants.VAR_CALL_LOG_CASE_INSERT_FAILED,
-                    error
-                );
-                throw error;
-            }
-        }
-        if (!existingCasesToMarkPrimary.isEmpty()) {
-            try {
-                update existingCasesToMarkPrimary;
-            } catch (Exception error) {
-                logCallLogIntegrationError(
-                    CRM_Constants.VAR_CRM_CALL_LOG_CASE_LINK,
-                    CRM_Constants.VAR_CALL_LOG_CASE_LINK_FAILED,
                     error
                 );
                 throw error;
@@ -1606,7 +1518,6 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
         public Date rangeStart;
         public Date rangeEnd;
         public String templateKey;
-        public Boolean isPrimary;
 
         CaseBuildRequest(
             Opportunity opp,
@@ -1614,8 +1525,7 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
             DocTemplate docTemplate,
             Date rangeStart,
             Date rangeEnd,
-            String templateKey,
-            Boolean isPrimary
+            String templateKey
         ) {
             this.opp = opp;
             this.logRow = logRow;
@@ -1623,14 +1533,13 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
             this.rangeStart = rangeStart;
             this.rangeEnd = rangeEnd;
             this.templateKey = templateKey;
-            this.isPrimary = isPrimary == true;
         }
     }
 
     /**
 * Builds an IVR document/product/transfer Case from Opportunity (when present), Call Log, and matched template.
 * Opportunity is optional: when present, sets Account + {@code CRM_App_Id__c}; when absent, sets Account from
-* Call Log Account if available. Sets {@code CRM_Case_Primary__c} when this Case is the Call Log primary.
+* Call Log Account if available. Call Log {@code Case__c} is stamped on Case after-insert (no Primary checkbox).
 * Called from {@link #createCasesFromCallLogs} for each missing template key.
 */
     private static Case buildCase(CaseBuildRequest request) {
@@ -1662,13 +1571,16 @@ public without sharing class CRM_CallLogTriggerHandler implements ITriggerHandle
         newCase.Subject = request.docTemplate.subject;
         newCase.Description = request.docTemplate.description;
         newCase.CRM_Problem_Description__c = request.docTemplate.problemDescription;
-        if (request.templateKey != CRM_Constants.VAR_AGENT_TRANSFERRED) {
+        // Do not queue Create Task on auto-closed IVR Cases (product-loan / doc-gen).
+        if (
+            request.templateKey != CRM_Constants.VAR_AGENT_TRANSFERRED &&
+            !isAutoCloseTemplateKey(request.templateKey)
+        ) {
             newCase.CRM_Case_Action__c = CRM_Constants.VAR_CASE_ACTION_CREATE_TASK;
         }
         newCase.CRM_Auto_Closure__c = true;
         newCase.CRM_TAT__c = String.valueOf(request.docTemplate.tatDays);
         newCase.CRM_Mode_of_Delivery__c = CRM_Constants.VAR_SMS;
-        newCase.CRM_Case_Primary__c = request.isPrimary;
         if (!String.isBlank(request.logRow.tdc_360CTI__Call_From__c)) {
             newCase.CRM_Call_Back_No__c = request.logRow.tdc_360CTI__Call_From__c;
         }
