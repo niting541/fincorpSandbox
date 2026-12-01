@@ -119,8 +119,8 @@ ws['A1'] = 'CRM Call Log architecture — Case trigger stamps Call Log.Case__c'
 ws['A1'].font = title_font
 ws.merge_cells('A1:F1')
 ws['A2'] = (
-    'Current: Case Apex owns Call Log.Case__c stamp. Flow CRM_Case_Primary_Update_Call_Log is Obsolete. '
-    'Deployed to hfclentUAT. Queueable not on live path.'
+    'Current: Case after-insert Apex owns Call Log.Case__c stamp (Agent Transferred preferred, else newest). '
+    'No CRM_Case_Primary__c. Flow Obsolete. Deployed to hfclentUAT. Queueable not on live path.'
 )
 ws['A2'].font = Font(name='Arial', size=9, italic=True)
 ws.merge_cells('A2:F2')
@@ -128,33 +128,33 @@ ws.merge_cells('A2:F2')
 summary_blocks = [
     (
         '1',
-        'Case trigger stamp (Flow replacement)',
+        'Case after-insert stamp (no checkbox)',
         'ADDED',
-        'CRM_CaseTriggerExecution.applyCasePrimaryToCallLog: Primary=true + IVR Call Log set → update Call Log.Case__c. '
-        'Wired from CRM_CaseTriggerHandler AfterInsert + AfterUpdate.',
-        'Replaces record-triggered Flow; same entry filters; no Call Log self-DML.',
+        'CRM_CaseTriggerExecution.applyCasePrimaryToCallLog: IVR Cases with CRM_IVR_Call_Log__c → '
+        'Call Log.Case__c = Agent Transferred if present, else newest Case. Wired from AfterInsert only.',
+        'Replaces Primary checkbox + Flow; no Case field updates after create.',
     ),
     (
         '2',
         'Flow CRM_Case_Primary_Update_Call_Log',
         'REMOVED / Obsolete',
-        'Flow status set to Obsolete so Case trigger alone stamps Case__c.',
+        'Flow status set to Obsolete so Case after-insert alone stamps Case__c.',
         'Avoids double stamp after Apex conversion.',
     ),
     (
         '3',
-        'Call Log handler primary + Task',
+        'Call Log handler create + Task',
         'ADDED / MODIFIED',
-        'Sets CRM_Case_Primary__c via CaseBuildRequest; clearStalePrimaryFlags; '
-        'repointCtiTasksToPrimaryCase (Account/Opp protect). No Call Log Case__c self-update.',
-        'Case__c stamp deferred to Case after-save Apex.',
+        'Creates Cases with CRM_IVR_Call_Log__c; Opp/Account optional; '
+        'repointCtiTasksToPrimaryCase (Account/Opp protect). No Primary checkbox; no Call Log Case__c self-update.',
+        'Case__c stamp deferred to Case after-insert Apex.',
     ),
     (
         '4',
         'Queueable',
         'UNCHANGED (unused live)',
         'CRM_CallLogCaseQueueable not used on normal after-update Case-create / stamp path.',
-        'Live path: Call Log handler → Case Primary → Case trigger stamp.',
+        'Live path: Call Log handler → Case insert → Case after-insert stamp.',
     ),
 ]
 

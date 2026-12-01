@@ -140,9 +140,9 @@ ws['A1'] = 'CRM Call Log architecture — final old vs new (Case trigger stamp)'
 ws['A1'].font = title_font
 ws.merge_cells('A1:F1')
 ws['A2'] = (
-    'Baseline: git HEAD + working tree. Call Log.Case__c stamped from Case Apex '
-    '(applyCasePrimaryToCallLog). Flow CRM_Case_Primary_Update_Call_Log is Obsolete. '
-    'Queueable unused on live path. Task WhatId restore + Account/Opp protect rules kept.'
+    'Baseline: git HEAD + working tree. Call Log.Case__c stamped from Case after-insert Apex '
+    '(applyCasePrimaryToCallLog): Agent Transferred preferred, else newest Case. '
+    'No CRM_Case_Primary__c. Flow Obsolete. Queueable unused on live path.'
 )
 ws['A2'].font = Font(name='Arial', size=9, italic=True)
 ws.merge_cells('A2:F2')
@@ -151,56 +151,50 @@ summary_blocks = [
     (
         'ADDED',
         'CRM_CaseTriggerExecution.applyCasePrimaryToCallLog',
-        'Case after-insert/update: if CRM_Case_Primary__c=true and CRM_IVR_Call_Log__c set → Call Log.Case__c = Case Id.',
-        'Flow replacement (same entry filters as CRM_Case_Primary_Update_Call_Log). No Call Log self-DML.',
+        'Case after-insert: for IVR Cases with CRM_IVR_Call_Log__c, stamp Call Log.Case__c = Agent Transferred Case if present, else newest Case for that Call Log.',
+        'Replaces Primary checkbox + Flow. Cross-object Call Log update only; no Case field updates.',
     ),
     (
         'ADDED',
-        'CRM_CaseTriggerHandler AfterInsert / AfterUpdate wire-up',
-        'Calls applyCasePrimaryToCallLog on Case after-save (existing Case trigger path).',
-        'Only new method + 2 call sites; other Case trigger logic unchanged.',
-    ),
-    (
-        'ADDED',
-        'CRM_Case_Primary__c on IVR Case (buildCase)',
-        'Primary Case flagged via CaseBuildRequest.isPrimary + resolvePrimaryMultiCaseTemplateKey.',
-        'Agent Transferred preferred; else last multi-case key (no list indexing).',
-    ),
-    (
-        'ADDED',
-        'clearStalePrimaryFlags',
-        'Clears other Cases Primary=true for same Call Log before new primary.',
-        'Prevents multiple primary Cases when Agent Transferred arrives later.',
+        'CRM_CaseTriggerHandler AfterInsert wire-up',
+        'Calls applyCasePrimaryToCallLog on Case after-insert only.',
+        'Insert-time linking is enough; Closed Cases are not updated later.',
     ),
     (
         'ADDED',
         'shouldRepointCtiTask + repointCtiTasksToPrimaryCase',
-        'Cross-object Task.WhatId = primary Case when Related_Task_Id present.',
+        'Cross-object Task.WhatId = linked Case when Related_Task_Id present.',
         'Skips Account+001 and Opportunity+006 protect rules (same as old link path).',
     ),
     (
         'ADDED',
         'CaseBuildRequest wrapper',
-        'buildCase(request) with opp/log/template/dates/key/isPrimary.',
+        'buildCase(request) with opp/log/template/dates/key (no isPrimary).',
         'Replaces long argument list and stamp flag index lists.',
     ),
     (
         'ADDED',
-        'Fail-closed Case insert / primary mark / Task',
+        'Fail-closed Case insert / Task',
         'Log to CRM_Integration_Log__c then rethrow.',
         'Before: catch+log and continue (partial success).',
     ),
     (
         'REMOVED',
+        'CRM_Case_Primary__c / isPrimary / clearStalePrimaryFlags',
+        'Call Log handler no longer sets or clears Primary checkbox on Cases.',
+        'Closed Case Primary updates hit open-Task VR; selection moved to Case after-insert.',
+    ),
+    (
+        'REMOVED',
         'Active Flow CRM_Case_Primary_Update_Call_Log',
-        'Flow set to Obsolete; stamp moved to Case trigger method.',
+        'Flow set to Obsolete; stamp owned by Case after-insert Apex.',
         'Avoids double stamp; Case Apex is the owner of Call Log.Case__c.',
     ),
     (
         'REMOVED',
         'applyCallLogCaseLinks Call Log update',
         'No more update callLogLinks from Call Log after-update.',
-        'Call Log.Case__c owned by Case trigger (applyCasePrimaryToCallLog).',
+        'Call Log.Case__c owned by Case after-insert (applyCasePrimaryToCallLog).',
     ),
     (
         'REMOVED',
@@ -230,13 +224,13 @@ summary_blocks = [
         'UNCHANGED',
         'Call Log Account / Opportunity lookups + Related Account/Opp',
         'Not written by Call Log handler (same as protected path before).',
-        '360 CTI values remain; only Case__c is stamped via Case trigger.',
+        '360 CTI values remain; only Case__c is stamped via Case after-insert.',
     ),
     (
         'UNCHANGED',
         'CRM_CallLogCaseQueueable',
         'Not used on the normal Call Log after-update Case-create path.',
-        'Comments only; live stamp is Case trigger, not Queueable.',
+        'Comments only; live stamp is Case after-insert, not Queueable.',
     ),
 ]
 
@@ -318,17 +312,16 @@ ws3['A1'].font = Font(name='Arial', bold=True, size=12)
 ws3['C1'] = 'Quick checklist — Removed'
 ws3['C1'].font = Font(name='Arial', bold=True, size=12)
 added = [
-    'CRM_CaseTriggerExecution.applyCasePrimaryToCallLog (Flow replacement)',
-    'CRM_CaseTriggerHandler AfterInsert/AfterUpdate call sites',
-    'CRM_Case_Primary__c set in buildCase',
-    'resolvePrimaryMultiCaseTemplateKey',
-    'clearStalePrimaryFlags',
+    'CRM_CaseTriggerExecution.applyCasePrimaryToCallLog (Agent Transferred / newest)',
+    'CRM_CaseTriggerHandler AfterInsert call site',
+    'resolvePrimaryMultiCaseTemplateKey (Task repoint target)',
     'shouldRepointCtiTask',
     'repointCtiTasksToPrimaryCase (Task.WhatId)',
-    'CaseBuildRequest + isPrimary',
+    'CaseBuildRequest (no isPrimary)',
     'Fail-closed rethrow after integration log',
 ]
 removed = [
+    'CRM_Case_Primary__c / isPrimary / clearStalePrimaryFlags',
     'Active Flow CRM_Case_Primary_Update_Call_Log (now Obsolete)',
     'Call Log self-update (update callLogLinks)',
     'buildCallLogCaseLink',

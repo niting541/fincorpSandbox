@@ -18,62 +18,55 @@ FILES = [
 # Curated WHY map: first matching substring in file+before+after wins
 WHY_RULES = [
     (r'bypassCallLogAfterUpdate', 'REMOVED: Bypass was only for Call Log self-DML re-entry; Case__c stamp no longer updates Call Log from this handler.'),
-    (r'applyCallLogCaseLinks', 'REMOVED: Old path updated Call Log.Case__c / Related_* from Call Log after-update (same-object DML). Replaced by Case Primary flag + Case-side stamp.'),
+    (r'applyCallLogCaseLinks', 'REMOVED: Old path updated Call Log.Case__c / Related_* from Call Log after-update (same-object DML). Replaced by Case after-insert stamp.'),
     (r'buildCallLogCaseLink', 'REMOVED: Built Call Log Case__c and Related_* rows. Dead after stamp moved off Call Log self-DML.'),
     (r'shouldOverrideCtiRelatedFields', 'REMOVED: Guarded writing Related_Object / Related_Object_Id on Call Log. Protect logic kept only for Task via shouldRepointCtiTask.'),
     (r'CTI_RELATED_OBJECT_', 'REMOVED: Constants only used by Related_* Call Log write path.'),
     (r'DOCUMENT_GENERATION_RT_ID', 'REMOVED: Unused hardcoded RT Id comment / noise after Related_* cleanup.'),
-    (r'CaseBuildRequest', 'ADDED/MODIFIED: Wrapper for buildCase args (opp, log, template, dates, key, isPrimary) — shorter call sites, no index lists.'),
-    (r'isPrimary', 'ADDED: Marks which Case is primary for the Call Log so Case__c can be stamped from Case side.'),
-    (r'CRM_Case_Primary__c', 'ADDED: Case field set true on the primary IVR Case; Call Log.Case__c is stamped outside this handler (Case after-save).'),
-    (r'clearStalePrimaryFlags', 'ADDED: Clears other Cases Primary=true for same Call Log so only one primary remains (e.g. Agent Transferred later).'),
-    (r'resolvePrimaryMultiCaseTemplateKey', 'ADDED: Chooses primary multi-case template — Agent Transferred preferred, else last multi-case key (no list indexing).'),
-    (r'shouldRepointCtiTask', 'ADDED: Decide whether Task.WhatId may move to primary Case; skips Account+001 and Opportunity+006.'),
-    (r'repointCtiTasksToPrimaryCase', 'ADDED: Cross-object Task.WhatId = primary Case Id when Related_Task_Id present and protect rules allow.'),
-    (r'buildCase\(', 'MODIFIED: buildCase now takes CaseBuildRequest and can set CRM_Case_Primary__c.'),
-    (r'fail-closed|rethrow|CRM_Integration_Log__c', 'MODIFIED: Fail-closed — log then rethrow on Case insert / primary / Task failures (was catch+continue).'),
+    (r'clearStalePrimaryFlags', 'REMOVED: No longer clears/updates CRM_Case_Primary__c on Cases (avoided Closed Case + open-Task VR).'),
+    (r'CRM_Case_Primary__c|isPrimary', 'REMOVED: Primary checkbox unused for IVR linking; Call Log.Case__c stamped on Case after-insert without Case field updates.'),
+    (r'CaseBuildRequest', 'ADDED/MODIFIED: Wrapper for buildCase args (opp, log, template, dates, key) — shorter call sites, no index lists; no isPrimary.'),
+    (r'resolvePrimaryMultiCaseTemplateKey', 'ADDED: Chooses Task-repoint target among multi-case keys — Agent Transferred preferred, else last multi-case key (no list indexing).'),
+    (r'shouldRepointCtiTask', 'ADDED: Decide whether Task.WhatId may move to linked Case; skips Account+001 and Opportunity+006.'),
+    (r'repointCtiTasksToPrimaryCase', 'ADDED: Cross-object Task.WhatId = linked Case Id when Related_Task_Id present and protect rules allow.'),
+    (r'buildCase\(', 'MODIFIED: buildCase takes CaseBuildRequest; sets CRM_IVR_Call_Log__c; does not set CRM_Case_Primary__c.'),
+    (r'fail-closed|rethrow|CRM_Integration_Log__c', 'MODIFIED: Fail-closed — log then rethrow on Case insert / Task failures (was catch+continue).'),
     (r'Queueable|CRM_CallLogCaseQueueable', 'UNCHANGED live path: Queueable not used for normal Case create / Case__c stamp.'),
-    (r'Case__c', 'Call Log.Case__c: no longer written by this handler; primary Case flag drives external stamp.'),
-    (r'@description|header|Call Log', 'MODIFIED: Class header / docs describe Primary flag and that Case__c is not stamped here.'),
-    (r'Test|assert|@isTest', 'TEST: Align unit tests with Primary flag, Task repoint, and removal of Call Log self-DML bypass.'),
+    (r'Case__c', 'Call Log.Case__c: not written by this handler; Case after-insert Apex stamps it (Agent Transferred preferred, else newest).'),
+    (r'@description|header|Call Log', 'MODIFIED: Class header / docs describe Case after-insert stamp and no Primary checkbox.'),
+    (r'Test|assert|@isTest', 'TEST: Align unit tests with Case after-insert Case__c stamp, Task repoint, and no Primary checkbox path.'),
 ]
 
 SUMMARY_BLOCKS = [
     (
         'ADDED',
         'CaseBuildRequest + buildCase(request)',
-        'Private request wrapper; buildCase sets fields including CRM_Case_Primary__c when isPrimary=true.',
+        'Private request wrapper; buildCase maps Case fields and sets CRM_IVR_Call_Log__c (no CRM_Case_Primary__c).',
         'Replace long argument lists and remove stamp-index lists; keep Case field mapping clear.',
     ),
     (
         'ADDED',
-        'CRM_Case_Primary__c on primary Case',
-        'Primary Case flagged at create / mark-existing; Agent Transferred preferred via resolvePrimaryMultiCaseTemplateKey.',
-        'Call Log.Case__c must stay populated without same-object Call Log update from this handler.',
-    ),
-    (
-        'ADDED',
-        'clearStalePrimaryFlags',
-        'Before setting a new primary, clear Primary=true on other Cases for the same Call Log.',
-        'Only one primary Case per Call Log when later Agent Transferred / multi-case arrives.',
-    ),
-    (
-        'ADDED',
         'shouldRepointCtiTask + repointCtiTasksToPrimaryCase',
-        'After Cases created, Task.WhatId → primary Case when Related_Task_Id set; skip Account/001 and Opp/006.',
+        'After Cases created, Task.WhatId → linked Case when Related_Task_Id set; skip Account/001 and Opp/006.',
         'Restore Task linking that used to live in applyCallLogCaseLinks, without writing Call Log Related_*.',
     ),
     (
         'ADDED',
-        'Fail-closed insert / primary / Task',
+        'Fail-closed insert / Task',
         'On DML failure: write CRM_Integration_Log__c then rethrow.',
-        'Avoid silent partial success (Cases missing, Primary missing, Task not moved).',
+        'Avoid silent partial success (Cases missing, Task not moved).',
+    ),
+    (
+        'REMOVED',
+        'CRM_Case_Primary__c / isPrimary / clearStalePrimaryFlags',
+        'Handler no longer sets or clears Primary checkbox on Cases.',
+        'Closed Case Primary updates hit open-Task VR; linking moved to Case after-insert selection.',
     ),
     (
         'REMOVED',
         'applyCallLogCaseLinks + Call Log self-update',
         'No update of Call Log rows from Call Log afterUpdate for Case__c / Related_*.',
-        'Reviewer / best practice: do not same-object-update Call Log to stamp Case__c; set Primary on Case instead.',
+        'Reviewer / best practice: do not same-object-update Call Log to stamp Case__c.',
     ),
     (
         'REMOVED',
@@ -108,8 +101,8 @@ SUMMARY_BLOCKS = [
     (
         'NOTE',
         'Case ↔ Call Log linking',
-        'Every Case gets CRM_IVR_Call_Log__c = Call Log Id. Primary Case (CRM_Case_Primary__c) stamps Call Log.Case__c via Case after-save Apex.',
-        'Same-object Call Log DML removed from Call Log trigger; Flow Obsolete.',
+        'Every Case gets CRM_IVR_Call_Log__c = Call Log Id. Case after-insert Apex stamps Call Log.Case__c: Agent Transferred preferred, else newest Case for that Call Log.',
+        'No CRM_Case_Primary__c; no Case field updates after create; same-object Call Log DML removed from Call Log trigger.',
     ),
 ]
 
@@ -208,7 +201,7 @@ def why_for(file_name: str, before: str, after: str) -> str:
             return reason
     if 'Test' in file_name:
         return 'TEST: Support / adjust coverage for Call Log handler behavior change.'
-    return 'MODIFIED: Supporting change for Primary / Task / CaseBuildRequest architecture.'
+    return 'MODIFIED: Supporting change for Case after-insert stamp / Task / CaseBuildRequest architecture.'
 
 
 def is_comment_only_line(text: str) -> bool:
@@ -559,25 +552,25 @@ ws3['A1'].font = Font(name='Arial', bold=True, size=12)
 ws3['C1'] = 'Removed from CRM_CallLogTriggerHandler'
 ws3['C1'].font = Font(name='Arial', bold=True, size=12)
 added = [
-    ('CaseBuildRequest', 'Cleaner buildCase API + isPrimary'),
-    ('CRM_Case_Primary__c in buildCase / mark path', 'Flag primary Case for Call Log'),
-    ('resolvePrimaryMultiCaseTemplateKey', 'Pick Agent Transferred / last multi key'),
-    ('clearStalePrimaryFlags', 'One primary Case per Call Log'),
+    ('CaseBuildRequest', 'Cleaner buildCase API (no isPrimary)'),
+    ('resolvePrimaryMultiCaseTemplateKey', 'Pick Agent Transferred / last multi key for Task repoint'),
     ('shouldRepointCtiTask', 'Account/Opp protect for Task'),
-    ('repointCtiTasksToPrimaryCase', 'Task.WhatId → primary Case'),
+    ('repointCtiTasksToPrimaryCase', 'Task.WhatId → linked Case'),
     ('Fail-closed rethrow after integration log', 'No silent partial success'),
     ('Opp/Account optional Case create', 'Link Opp/Account when present; never required'),
     ('Account from Call Log when no Opp', 'buildCase uses tdc_360CTI__Account__c'),
     ('CRM_IVR_Call_Log__c on every Case', 'Case attached to Call Log Id at insert'),
 ]
 removed = [
+    ('CRM_Case_Primary__c / isPrimary', 'Checkbox unused; Case after-insert picks Case__c'),
+    ('clearStalePrimaryFlags', 'No Case Primary updates (Closed + open-Task VR)'),
     ('applyCallLogCaseLinks', 'Call Log self-update for Case__c / Related_*'),
     ('buildCallLogCaseLink', 'Built Call Log stamp / Related rows'),
     ('shouldOverrideCtiRelatedFields', 'Related_* write guard on Call Log'),
     ('bypassCallLogAfterUpdate', 'Recursion bypass for self-DML'),
     ('CTI_RELATED_OBJECT_* constants', 'Unused after Related_* removal'),
     ('Writing Related_Object / Related_Object_Id on Call Log', 'Left to 360 CTI'),
-    ('Writing Call Log.Case__c from this handler', 'Stamp moved to Case after-save'),
+    ('Writing Call Log.Case__c from this handler', 'Stamp moved to Case after-insert'),
     ('Opportunity required for Case create', 'Opp no longer gates create (all templates)'),
 ]
 ws3['A2'] = 'Item'
@@ -613,12 +606,12 @@ ws4['A1'] = 'Current Call Log handler flow (after today’s changes)'
 ws4['A1'].font = title_font
 ws4.merge_cells('A1:B1')
 steps = [
-    ('1', 'Call Log afterUpdate qualifies on Call Tag (Opp optional) → create missing IVR Cases.'),
-    ('2', 'buildCase sets CRM_IVR_Call_Log__c = Call Log Id; Opp/Account linked only if present.'),
-    ('3', 'isPrimary → CRM_Case_Primary__c = true on primary Case; clearStalePrimaryFlags keeps one primary.'),
-    ('4', 'repointCtiTasksToPrimaryCase updates Task.WhatId when Related Task allows (optional).'),
-    ('5', 'This handler does NOT update Call Log.Case__c (no same-object DML).'),
-    ('6', 'Case after-save Apex stamps Call Log.Case__c when CRM_Case_Primary__c is true.'),
+    ('1', 'Call Log afterUpdate qualifies on Call Tag (Opp optional) → create missing IVR Cases (unique templates; Agent Transferred only if Answered Seconds > 1).'),
+    ('2', 'buildCase sets CRM_IVR_Call_Log__c = Call Log Id; Opp/Account linked only if present. No CRM_Case_Primary__c.'),
+    ('3', 'repointCtiTasksToPrimaryCase updates Task.WhatId when Related Task allows (Agent Transferred preferred among inserts, else newest).'),
+    ('4', 'This handler does NOT update Call Log.Case__c (no same-object DML) and does NOT update Case Primary.'),
+    ('5', 'Case after-insert Apex queries Cases for the Call Log and stamps Call Log.Case__c: Agent Transferred if present, else newest Case.'),
+    ('6', 'Second same-tag hit finds existing Cases → no Case insert/update → no open-Task VR on Closed Cases.'),
 ]
 ws4['A2'] = 'Step'
 ws4['B2'] = 'What happens'
