@@ -49,13 +49,6 @@ private class CRM_CallLogTriggerHandlerTest {
         );
     }
 
-    /** Builds a syntactically valid Call Log Id for debug helper tests. */
-    private static Id fakeCallLogId() {
-        return Id.valueOf(
-            tdc_360CTI__Call_Log__c.SObjectType.getDescribe().getKeyPrefix() + '000000000001AAA'
-        );
-    }
-
     /** Parses "YYYY To YYYY" on the last Call Tag token. */
     @IsTest
     static void parseYearRange_toSeparator() {
@@ -183,6 +176,22 @@ private class CRM_CallLogTriggerHandlerTest {
     /** Task repoint skipped for Account/001 and Opportunity/006; allowed when Task Id present otherwise. */
     @IsTest
     static void shouldRepointCtiTask_protectsAccountAndOpportunityLinks() {
+        Account accountRecord = new Account(
+            Name = 'Repoint Protect Account',
+            CRM_Is_Permanent_Address_Mailing__c = true
+        );
+        insert accountRecord;
+        Opportunity opportunityRecord = createOpportunity('RepointProtect');
+        Task taskRecord = new Task(Subject = 'Repoint Protect Task', Status = 'Completed', Priority = 'Normal');
+        insert taskRecord;
+        Case caseRecord = new Case(
+            Subject = 'Repoint Protect Case',
+            Status = 'Working',
+            Origin = 'Phone',
+            CRM_Problem_Description__c = 'Repoint protect coverage'
+        );
+        insert caseRecord;
+
         System.assertEquals(false, CRM_CallLogTriggerHandler.shouldRepointCtiTask(null));
         System.assertEquals(
             false,
@@ -193,8 +202,8 @@ private class CRM_CallLogTriggerHandlerTest {
             CRM_CallLogTriggerHandler.shouldRepointCtiTask(
                 new tdc_360CTI__Call_Log__c(
                     tdc_360CTI__Related_Object__c = 'Account',
-                    tdc_360CTI__Related_Object_Id__c = '001000000000001AAA',
-                    tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
+                    tdc_360CTI__Related_Object_Id__c = String.valueOf(accountRecord.Id),
+                    tdc_360CTI__Related_Task_Id__c = String.valueOf(taskRecord.Id)
                 )
             )
         );
@@ -203,8 +212,8 @@ private class CRM_CallLogTriggerHandlerTest {
             CRM_CallLogTriggerHandler.shouldRepointCtiTask(
                 new tdc_360CTI__Call_Log__c(
                     tdc_360CTI__Related_Object__c = 'Opportunity',
-                    tdc_360CTI__Related_Object_Id__c = '006000000000001AAA',
-                    tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
+                    tdc_360CTI__Related_Object_Id__c = String.valueOf(opportunityRecord.Id),
+                    tdc_360CTI__Related_Task_Id__c = String.valueOf(taskRecord.Id)
                 )
             )
         );
@@ -213,8 +222,8 @@ private class CRM_CallLogTriggerHandlerTest {
             CRM_CallLogTriggerHandler.shouldRepointCtiTask(
                 new tdc_360CTI__Call_Log__c(
                     tdc_360CTI__Related_Object__c = 'Case',
-                    tdc_360CTI__Related_Object_Id__c = '500000000000001AAA',
-                    tdc_360CTI__Related_Task_Id__c = '00T000000000001AAA'
+                    tdc_360CTI__Related_Object_Id__c = String.valueOf(caseRecord.Id),
+                    tdc_360CTI__Related_Task_Id__c = String.valueOf(taskRecord.Id)
                 )
             )
         );
@@ -372,20 +381,31 @@ private class CRM_CallLogTriggerHandlerTest {
     /** Looks up Case Id from a preloaded Call Log map, including null guards. */
     @IsTest
     static void testIvrCaseIdForCallLog() {
+        Opportunity opportunityRecord = createOpportunity('IvrCaseIdLookup');
+        tdc_360CTI__Call_Log__c callLog = buildCallLog('IvrCaseIdLookup', opportunityRecord.Id, null);
+        tdc_360CTI__Call_Log__c otherCallLog = buildCallLog('IvrCaseIdOther', opportunityRecord.Id, null);
+        insert new List<tdc_360CTI__Call_Log__c>{ callLog, otherCallLog };
+
+        Case linkedCase = new Case(
+            Subject = 'IVR Case Id Lookup',
+            Status = 'Working',
+            Origin = CRM_Constants.VAR_ORIGIN_IVR,
+            CRM_Problem_Description__c = 'ivrCaseIdForCallLog coverage',
+            CRM_IVR_Call_Log__c = callLog.Id
+        );
+        insert linkedCase;
+
         System.assertEquals(null, CRM_CallLogTriggerHandler.ivrCaseIdForCallLog(null, new Map<Id, Id>()));
+        System.assertEquals(null, CRM_CallLogTriggerHandler.ivrCaseIdForCallLog(callLog.Id, null));
 
-        Id testCallLogId = '001000000000001AAA';
-        System.assertEquals(null, CRM_CallLogTriggerHandler.ivrCaseIdForCallLog(testCallLogId, null));
-
-        Id testCaseId = '500000000000001AAA';
-        Map<Id, Id> ivrCaseIdByCallLogId = new Map<Id, Id>{ testCallLogId => testCaseId };
+        Map<Id, Id> ivrCaseIdByCallLogId = new Map<Id, Id>{ callLog.Id => linkedCase.Id };
         System.assertEquals(
-            testCaseId,
-            CRM_CallLogTriggerHandler.ivrCaseIdForCallLog(testCallLogId, ivrCaseIdByCallLogId)
+            linkedCase.Id,
+            CRM_CallLogTriggerHandler.ivrCaseIdForCallLog(callLog.Id, ivrCaseIdByCallLogId)
         );
         System.assertEquals(
             null,
-            CRM_CallLogTriggerHandler.ivrCaseIdForCallLog('001000000000002AAA', ivrCaseIdByCallLogId)
+            CRM_CallLogTriggerHandler.ivrCaseIdForCallLog(otherCallLog.Id, ivrCaseIdByCallLogId)
         );
     }
 
@@ -697,7 +717,10 @@ private class CRM_CallLogTriggerHandlerTest {
         for (Integer i = 0; i < 250; i++) {
             longTag += 'x';
         }
-        CRM_CallLogTriggerHandler.debugChunkedCallTag(fakeCallLogId(), longTag);
+        // Debug helper only needs any Call Log Id for logging; insert instead of hardcoded Id.
+        tdc_360CTI__Call_Log__c debugCallLog = buildCallLog('DebugHelpers', null, null);
+        insert debugCallLog;
+        CRM_CallLogTriggerHandler.debugChunkedCallTag(debugCallLog.Id, longTag);
         CRM_CallLogTriggerHandler.FyDateBounds newBounds = new CRM_CallLogTriggerHandler.FyDateBounds();
         newBounds.startDate = Date.newInstance(2024, 4, 1);
         newBounds.endDate = Date.newInstance(2025, 3, 31);
@@ -778,18 +801,32 @@ private class CRM_CallLogTriggerHandlerTest {
     /** latestIvrCaseIdForCallLog and related helpers cover null and map misses. */
     @IsTest
     static void latestIvrCaseIdForCallLog_coversNullAndMapPaths() {
+        Opportunity opportunityRecord = createOpportunity('LatestIvrLookup');
+        tdc_360CTI__Call_Log__c callLog = buildCallLog('LatestIvrLookup', opportunityRecord.Id, null);
+        insert callLog;
+
+        Case linkedCase = new Case(
+            Subject = 'Latest IVR Lookup',
+            Status = 'Working',
+            Origin = CRM_Constants.VAR_ORIGIN_IVR,
+            CRM_Problem_Description__c = 'latestIvrCaseIdForCallLog coverage',
+            CRM_IVR_Call_Log__c = callLog.Id
+        );
+        insert linkedCase;
+
         System.assertEquals(null, CRM_CallLogTriggerHandler.latestIvrCaseIdForCallLog(null, null));
         System.assertEquals(
             null,
-            CRM_CallLogTriggerHandler.latestIvrCaseIdForCallLog(fakeCallLogId(), new Map<Id, Map<String, Id>>())
+            CRM_CallLogTriggerHandler.latestIvrCaseIdForCallLog(callLog.Id, new Map<Id, Map<String, Id>>())
         );
 
-        Id logId = fakeCallLogId();
-        Id caseId = '500000000000009AAA';
         Map<Id, Map<String, Id>> byTemplate = new Map<Id, Map<String, Id>>{
-            logId => new Map<String, Id>{ '__LATEST_LINKED_CASE__' => caseId }
+            callLog.Id => new Map<String, Id>{ '__LATEST_LINKED_CASE__' => linkedCase.Id }
         };
-        System.assertEquals(caseId, CRM_CallLogTriggerHandler.latestIvrCaseIdForCallLog(logId, byTemplate));
+        System.assertEquals(
+            linkedCase.Id,
+            CRM_CallLogTriggerHandler.latestIvrCaseIdForCallLog(callLog.Id, byTemplate)
+        );
     }
 
     /** Field-map helper updates disposition and query fields on an open linked Case. */
